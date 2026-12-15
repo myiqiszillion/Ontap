@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Sổ Điểm Cộng Bài Tập — THPT Nguyễn Thị Minh Khai</title>
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,13 @@
             color: var(--text-primary);
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             padding-bottom: 60px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button, input, select, textarea, .points-badge, .cloud-sync-status {
+            touch-action: manipulation;
+        }
+        .stat-card-value, .stt-cell, .points-badge, .point-action-btn, .delta-pill {
+            font-variant-numeric: tabular-nums;
         }
 
         .container {
@@ -497,10 +504,20 @@
             background: var(--primary-soft);
             transform: translateY(-1px);
         }
+        .point-action-btn.btn-add-primary {
+            background: var(--primary-soft);
+            border-color: rgba(16, 185, 129, 0.32);
+            color: var(--primary);
+        }
+        .point-action-btn.btn-sub {
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.28);
+            background: rgba(239, 68, 68, 0.05);
+        }
         .point-action-btn.btn-sub:hover {
             border-color: #ef4444;
             color: #ef4444;
-            background: rgba(239, 68, 68, 0.1);
+            background: rgba(239, 68, 68, 0.12);
         }
 
         /* History Toast / Log Bar */
@@ -695,142 +712,651 @@
             width: 100%;
         }
 
+        .input-clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-gray);
+            color: var(--text-muted);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+        }
+        .input-clear-btn.visible {
+            display: inline-flex;
+        }
+        .quick-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            align-items: center;
+        }
+        .quick-input-wrap .primary-input {
+            width: 100%;
+            min-width: 0;
+            padding-right: 40px;
+        }
+        .search-input {
+            padding-right: 36px;
+        }
+
+        /* Mobile-only elements hidden on desktop */
+        .mobile-menu-btn,
+        .mobile-dock,
+        .sheet-overlay {
+            display: none;
+        }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .desktop-header-actions {
+            display: contents;
+        }
+        .cloud-sync-short,
+        .stat-label-mobile {
+            display: none;
+        }
+
+        /* Toast inline undo button */
+        .toast-undo-btn {
+            margin-left: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .toast-undo-btn:active {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* Bottom Sheet */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1200;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .sheet-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+        .sheet-panel {
+            width: 100%;
+            max-width: 520px;
+            background: var(--bg-card);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            border-top: 1px solid var(--border);
+            padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.2);
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes sheetUp {
+            from { transform: translateY(28px); opacity: 0.7; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .sheet-grab {
+            width: 40px;
+            height: 4px;
+            border-radius: 999px;
+            background: var(--border-hover);
+            margin: 0 auto 12px;
+        }
+        .sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .sheet-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .sheet-tile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            min-height: 52px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+        .sheet-tile:active {
+            transform: scale(0.97);
+            background: var(--bg-hover);
+        }
+        .sheet-tile.tile-primary {
+            background: var(--primary-soft);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: var(--primary);
+        }
+        .sheet-tile svg {
+            flex-shrink: 0;
+        }
+        .sheet-danger-wrap {
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+        .sheet-danger-btn {
+            width: 100%;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.08);
+            color: #dc2626;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .sheet-danger-btn:active {
+            background: rgba(239, 68, 68, 0.16);
+        }
+
         /* Mobile First Responsiveness */
         @media (max-width: 768px) {
             body {
-                padding-bottom: 90px;
+                padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
             }
             .container {
-                padding: 0 10px;
+                padding: 0 12px;
             }
+            /* Compact Sticky Top App Bar */
             .page-header {
-                padding: 14px 0 10px;
-                margin-bottom: 12px;
+                position: sticky;
+                top: 0;
+                z-index: 120;
+                margin: 0 -12px 10px;
+                padding: 10px 12px;
+                gap: 8px;
+                flex-wrap: nowrap;
+                background: var(--glass-bg);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border-bottom: 1px solid var(--border);
+            }
+            .header-title-group {
                 gap: 10px;
-            }
-            .page-title {
-                font-size: 1.25rem;
-            }
-            .page-desc {
-                font-size: 0.78rem;
+                min-width: 0;
+                flex: 1;
             }
             .header-title-group img {
-                width: 36px !important;
-                height: 36px !important;
+                width: 32px !important;
+                height: 32px !important;
+                border-radius: 8px !important;
+                flex-shrink: 0;
             }
+            .page-title {
+                font-size: 1rem;
+                font-weight: 800;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .header-badge-tag,
+            .page-desc,
+            .desktop-header-actions {
+                display: none !important;
+            }
+            .header-actions {
+                flex-wrap: nowrap;
+                gap: 6px;
+                flex-shrink: 0;
+            }
+            .cloud-sync-status {
+                padding: 6px 10px;
+                font-size: 0.78rem;
+                min-height: 36px;
+            }
+            .cloud-sync-full {
+                display: none;
+            }
+            .cloud-sync-short {
+                display: inline;
+            }
+            .mobile-menu-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                background: var(--bg-card);
+                color: var(--text-primary);
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            .mobile-menu-btn:active {
+                background: var(--bg-gray);
+                transform: scale(0.95);
+            }
+
+            /* Compact 1-Row 3-Metric Strip */
             .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 8px;
-                margin-bottom: 12px;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0;
+                margin-bottom: 10px;
+                background: var(--bg-card);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: none;
             }
             .stat-card {
-                padding: 10px 12px;
+                padding: 8px 6px;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                background: transparent;
+                justify-content: center;
+                text-align: center;
+                position: relative;
+            }
+            .stat-card + .stat-card::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 20%;
+                bottom: 20%;
+                width: 1px;
+                background: var(--border);
+            }
+            .stat-card-last-action {
+                display: none;
+            }
+            .stat-card-icon {
+                display: none;
             }
             .stat-card-label {
                 font-size: 0.7rem;
+                letter-spacing: 0.1px;
+                text-transform: none;
+                font-weight: 600;
+                white-space: nowrap;
             }
             .stat-card-value {
-                font-size: 1.3rem;
+                font-size: 1.25rem;
+                margin-top: 2px;
             }
-            .stat-card-icon {
-                width: 34px;
-                height: 34px;
+            .stat-label-desktop {
+                display: none;
             }
+            .stat-label-mobile {
+                display: inline;
+            }
+
+            /* Streamlined Non-Sticky Quick-Add Panel */
             .panel {
-                padding: 14px;
-                margin-bottom: 14px;
+                padding: 12px;
+                margin-bottom: 10px;
+                border-radius: 14px;
             }
             .panel-quick-add {
-                position: sticky;
-                top: 8px;
-                z-index: 100;
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                background: var(--glass-card);
-                border: 1.5px solid rgba(16, 185, 129, 0.4);
-                box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+                position: static;
+                box-shadow: var(--shadow);
+                border: 1px solid var(--border);
+            }
+            .panel-header {
+                margin-bottom: 10px;
+                gap: 6px;
+            }
+            .panel-title {
+                font-size: 0.92rem;
+                gap: 6px;
+            }
+            .panel-header-actions {
+                display: flex;
+                gap: 6px;
+                width: 100%;
+            }
+            .panel-header-actions .btn {
+                flex: 1;
+                min-height: 36px;
+                padding: 6px 8px;
+                font-size: 0.78rem;
+            }
+            .delta-selector {
+                display: grid;
+                grid-template-columns: repeat(6, 1fr);
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+            .delta-label {
+                display: none;
+            }
+            .delta-pill {
+                padding: 0;
+                min-height: 36px;
+                font-size: 0.86rem;
+                border-radius: 10px;
+                width: 100%;
+            }
+            .input-group {
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 8px;
+            }
+            .quick-input-wrap {
+                min-width: 0;
+                flex: 1;
             }
             .primary-input {
                 font-size: 16px; /* Prevents auto zoom in iOS Safari */
-                padding: 12px 14px;
-                min-width: 100%;
-            }
-            .btn {
-                min-height: 42px;
-                padding: 10px 14px;
-            }
-            .input-group {
-                flex-direction: column;
-                align-items: stretch;
+                padding: 10px 36px 10px 12px;
+                height: 44px;
+                border-radius: 10px;
             }
             .input-group button[type="submit"] {
-                width: 100%;
+                width: auto;
+                min-width: 74px;
+                height: 44px;
+                padding: 0 14px;
+                border-radius: 10px;
+                flex-shrink: 0;
             }
+            .submit-btn-label-text,
+            #quick-submit-btn svg {
+                display: none;
+            }
+            #quick-submit-btn {
+                font-size: 1rem;
+                font-weight: 800;
+            }
+            .quick-input-hint {
+                display: none !important;
+            }
+            .quick-suggestions {
+                margin-top: 8px;
+                padding: 8px;
+                gap: 6px;
+                max-height: 168px;
+            }
+            .sugg-chip {
+                width: 100%;
+                justify-content: space-between;
+                min-height: 44px;
+                border-radius: 10px;
+                padding: 8px 10px;
+            }
+            .history-bar {
+                margin-top: 10px;
+                padding: 8px 10px;
+                font-size: 0.8rem;
+                gap: 8px;
+            }
+
+            /* Compact Student List Toolbar */
             .toolbar {
+                display: grid;
+                grid-template-columns: 1fr auto;
                 gap: 8px;
                 margin-bottom: 10px;
             }
             .search-box {
                 max-width: 100%;
-                min-width: 100%;
+                min-width: 0;
             }
             .search-input {
                 font-size: 16px;
-                padding: 10px 12px 10px 36px;
+                height: 40px;
+                padding: 8px 34px 8px 34px;
+                border-radius: 10px;
+            }
+            .sort-box {
+                display: flex;
+                align-items: center;
+            }
+            .sort-label {
+                display: none;
+            }
+            .sort-box select {
+                height: 40px;
+                font-size: 14px !important;
+                padding: 6px 8px !important;
+                border-radius: 10px !important;
+                max-width: 122px;
             }
             .filter-buttons {
+                grid-column: 1 / -1;
                 width: 100%;
                 display: flex;
             }
             .filter-btn {
                 flex: 1;
                 text-align: center;
-                padding: 8px 6px;
-                font-size: 0.78rem;
+                padding: 7px 6px;
+                font-size: 0.8rem;
             }
-            .col-id {
+
+            /* Clean Mobile Student Rows */
+            .col-id,
+            .col-ten {
                 display: none !important;
             }
-            .student-table th, .student-table td {
-                padding: 10px 6px;
-                font-size: 0.86rem;
+            .table-responsive {
+                border-radius: 12px;
+            }
+            .student-table thead {
+                display: none;
+            }
+            .student-table,
+            .student-table tbody {
+                display: block;
+                width: 100%;
+            }
+            .student-table tbody tr {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 9px 8px;
+                border-bottom: 1px solid var(--border);
+                background: var(--bg-card);
+            }
+            .student-table tbody tr:last-child {
+                border-bottom: none;
+            }
+            .student-table tbody tr td {
+                display: block;
+                padding: 0;
+                border-bottom: none;
+            }
+            .student-table tbody tr.row-just-updated {
+                background: rgba(16, 185, 129, 0.14) !important;
+            }
+            .student-table tbody tr.row-just-updated td {
+                background: transparent !important;
+            }
+            .stt-cell {
+                width: 26px;
+                flex-shrink: 0;
+                font-size: 0.78rem;
+                text-align: center;
+            }
+            .name-cell {
+                flex: 1;
+                min-width: 0;
+                line-height: 1.25;
+            }
+            .name-cell span {
+                display: block;
+                font-size: 0.74rem;
+                color: var(--text-muted);
+                font-weight: 500;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .name-cell strong {
+                display: block;
+                font-size: 0.96rem;
+                font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .points-col {
+                flex-shrink: 0;
+            }
+            .points-badge {
+                min-width: 40px;
+                min-height: 36px;
+                padding: 4px 8px;
+                font-size: 1rem;
+                border-radius: 10px;
+            }
+            .actions-col {
+                flex-shrink: 0;
+            }
+            .actions-cell {
+                gap: 5px;
             }
             .point-action-btn {
-                width: 38px;
-                height: 38px;
-                font-size: 0.95rem;
+                width: 40px;
+                height: 40px;
+                font-size: 0.92rem;
                 font-weight: 800;
-                border-radius: 8px;
+                border-radius: 10px;
+            }
+            .point-action-btn.btn-sub {
+                margin-left: 3px;
             }
             .point-action-btn:active {
                 transform: scale(0.92);
             }
-            .points-badge {
-                min-width: 42px;
-                min-height: 36px;
-                font-size: 1.15rem;
+
+            /* Toast positioned cleanly above bottom dock */
+            .toast-msg {
+                left: 12px;
+                right: 12px;
+                bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+                justify-content: space-between;
+                padding: 10px 14px;
+                font-size: 0.84rem;
+                border-radius: 12px;
+            }
+
+            /* Mobile Bottom Thumb Dock */
+            .mobile-dock {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 150;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 4px;
+                padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+                background: var(--glass-bg);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border-top: 1px solid var(--border);
+                box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+            }
+            .dock-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                min-height: 48px;
+                border: none;
+                border-radius: 10px;
+                background: transparent;
+                color: var(--text-secondary);
+                font-family: inherit;
+                font-size: 0.7rem;
+                font-weight: 600;
+                cursor: pointer;
+                position: relative;
+            }
+            .dock-btn:active {
+                background: var(--bg-gray);
+                transform: scale(0.95);
+            }
+            .dock-btn.dock-primary {
+                color: var(--primary);
+                font-weight: 700;
+            }
+            .dock-btn.dock-disabled {
+                opacity: 0.42;
+            }
+            .dock-badge {
+                position: absolute;
+                top: 4px;
+                right: calc(50% - 18px);
+                min-width: 16px;
+                height: 16px;
+                padding: 0 4px;
+                border-radius: 999px;
+                background: #f59e0b;
+                color: #ffffff;
+                font-size: 0.65rem;
+                font-weight: 800;
+                display: none;
+                align-items: center;
+                justify-content: center;
+            }
+            .dock-badge.visible {
+                display: inline-flex;
             }
         }
 
-        @media (max-width: 480px) {
-            .col-ten {
-                display: none !important;
-            }
-            .name-cell span {
-                display: block;
-                font-size: 0.75rem;
-                color: var(--text-muted);
-                font-weight: normal;
-            }
-            .name-cell strong {
-                font-size: 0.96rem;
-            }
-            .actions-cell {
-                gap: 4px;
-            }
+        @media (max-width: 375px) {
             .point-action-btn {
                 width: 36px;
-                height: 36px;
+                height: 38px;
+                font-size: 0.85rem;
+            }
+            .points-badge {
+                min-width: 36px;
+                padding: 4px 6px;
+                font-size: 0.94rem;
             }
         }
     </style>
@@ -853,11 +1379,16 @@
                 <div class="page-desc">Danh sách 45 học sinh — Ghi nhận và cộng điểm bài tập tự động</div>
             </div>
         </div>
-        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="header-actions">
             <div id="cloud-sync-status" class="cloud-sync-status" onclick="verifyCloudData()" title="Nhấp để kiểm tra và xác nhận điểm lưu trên Cloud">
                 <span class="sync-dot"></span>
-                <span id="cloud-sync-text">Đang kết nối Cloud...</span>
+                <span id="cloud-sync-text" class="cloud-sync-full">Đang kết nối Cloud...</span>
+                <span id="cloud-sync-short" class="cloud-sync-short">Cloud...</span>
             </div>
+            <button type="button" class="mobile-menu-btn" onclick="openToolsSheet()" aria-label="Mở tiện ích" title="Tiện ích">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <div class="desktop-header-actions">
             <button class="btn btn-primary btn-sm" onclick="manualSaveCloud()" title="Xác nhận và lưu vĩnh viễn dữ liệu lên Cloud ngay">
                 <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                 Lưu Vĩnh Viễn
@@ -887,6 +1418,7 @@
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 Xóa Điểm
             </button>
+            </div>
         </div>
     </header>
 
@@ -894,7 +1426,7 @@
     <div class="stats-grid">
         <div class="stat-card">
             <div>
-                <div class="stat-card-label">Sĩ Số Học Sinh</div>
+                <div class="stat-card-label"><span class="stat-label-desktop">Sĩ Số Học Sinh</span><span class="stat-label-mobile">Sĩ số</span></div>
                 <div class="stat-card-value" id="stat-total-students">45</div>
             </div>
             <div class="stat-card-icon">
@@ -903,7 +1435,7 @@
         </div>
         <div class="stat-card">
             <div>
-                <div class="stat-card-label">HS Đã Có Điểm Cộng</div>
+                <div class="stat-card-label"><span class="stat-label-desktop">HS Đã Có Điểm Cộng</span><span class="stat-label-mobile">Có điểm</span></div>
                 <div class="stat-card-value" id="stat-students-with-points" style="color: var(--primary);">0</div>
             </div>
             <div class="stat-card-icon">
@@ -912,14 +1444,14 @@
         </div>
         <div class="stat-card">
             <div>
-                <div class="stat-card-label">Tổng Điểm Đã Cộng</div>
+                <div class="stat-card-label"><span class="stat-label-desktop">Tổng Điểm Đã Cộng</span><span class="stat-label-mobile">Tổng điểm</span></div>
                 <div class="stat-card-value" id="stat-total-points" style="color: #8b5cf6;">0</div>
             </div>
             <div class="stat-card-icon" style="background: rgba(139, 92, 246, 0.12); color: #8b5cf6;">
                 <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
             </div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card stat-card-last-action">
             <div>
                 <div class="stat-card-label">Lần Thao Tác Gần Nhất</div>
                 <div class="stat-card-value" id="stat-last-action" style="font-size: 1.15rem; font-weight: 600; color: var(--text-secondary); margin-top: 8px;">Chưa có</div>
@@ -937,14 +1469,14 @@
                 <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 Ghi Tên Cộng Điểm Nhanh
             </div>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <div class="panel-header-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-add-all" onclick="confirmAddAllStudents()" title="Cộng điểm cho tất cả 45 học sinh trong lớp">
                     <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                     Cộng Cả Lớp (<span id="add-all-delta-label">+1</span>)
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" id="toggle-bulk-btn" onclick="toggleBulkMode()">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                    <span id="bulk-toggle-text">Nhập Số Lượng Lớn (SLL)</span>
+                    <span id="bulk-toggle-text">Nhập SLL</span>
                 </button>
             </div>
         </div>
@@ -962,13 +1494,16 @@
 
         <!-- Single Quick Input -->
         <form class="input-group" onsubmit="event.preventDefault(); handleQuickSubmit();">
-            <input type="text" id="quick-input" class="primary-input" placeholder="Gõ tên, STT, 'tất cả'/'all +1', hoặc danh sách: Doanh 2, Sơn -1, 7, 11 (hỗ trợ phẩy/xuống dòng)..." autofocus autocomplete="off" enterkeyhint="go" oninput="updateQuickSuggestions()">
+            <div class="quick-input-wrap">
+                <input type="text" id="quick-input" class="primary-input" placeholder="Gõ tên, STT, 'tất cả' hoặc Doanh 2, Sơn -1..." autocomplete="off" enterkeyhint="go" oninput="updateQuickSuggestions()">
+                <button type="button" id="quick-clear-btn" class="input-clear-btn" onclick="clearQuickInput()" aria-label="Xóa nội dung">&times;</button>
+            </div>
             <button type="submit" class="btn btn-primary" id="quick-submit-btn">
                 <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                <span id="submit-btn-label">Cộng Điểm</span> (<span id="submit-btn-text">+1</span>)
+                <span id="submit-btn-label" class="submit-btn-label-text">Cộng Điểm</span><span class="submit-btn-label-text">&nbsp;(</span><span id="submit-btn-text">+1</span><span class="submit-btn-label-text">)</span>
             </button>
         </form>
-        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+        <div class="quick-input-hint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 6px;">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             Gõ &quot;tất cả&quot; hoặc &quot;all&quot; để cộng cho cả lớp. Tự động nhận diện nhiều học sinh khi gõ dấu phẩy (,), chấm phẩy (;), hoặc dán danh sách nhiều dòng.
         </div>
@@ -1020,20 +1555,21 @@
         <div class="toolbar">
             <div class="search-box">
                 <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                <input type="text" id="table-search" class="search-input" placeholder="Tìm tên, mã HS, STT..." oninput="renderTable()">
+                <input type="text" id="table-search" class="search-input" placeholder="Tìm tên, mã HS, STT..." oninput="handleTableSearchInput()">
+                <button type="button" id="search-clear-btn" class="input-clear-btn" onclick="clearSearchInput()" aria-label="Xóa tìm kiếm">&times;</button>
             </div>
-            <div class="filter-buttons">
-                <button type="button" class="filter-btn active" id="filter-all-btn" onclick="setFilter('all')">Tất Cả (45)</button>
-                <button type="button" class="filter-btn" id="filter-has-points-btn" onclick="setFilter('has_points')">Có Điểm (>0)</button>
-                <button type="button" class="filter-btn" id="filter-zero-btn" onclick="setFilter('zero')">Điểm 0</button>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <label style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Sắp xếp:</label>
+            <div class="sort-box" style="display: flex; gap: 8px; align-items: center;">
+                <label class="sort-label" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Sắp xếp:</label>
                 <select id="table-sort" onchange="renderTable()" style="padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-family: inherit;">
                     <option value="stt_asc" selected>STT (1 → 45)</option>
                     <option value="points_desc">Điểm cao nhất</option>
                     <option value="name_asc">Tên (A → Z)</option>
                 </select>
+            </div>
+            <div class="filter-buttons">
+                <button type="button" class="filter-btn active" id="filter-all-btn" onclick="setFilter('all')">Tất Cả (45)</button>
+                <button type="button" class="filter-btn" id="filter-has-points-btn" onclick="setFilter('has_points')">Có Điểm (>0)</button>
+                <button type="button" class="filter-btn" id="filter-zero-btn" onclick="setFilter('zero')">Điểm 0</button>
             </div>
         </div>
 
@@ -1156,12 +1692,16 @@ function updateSoundIcon() {
   const iconOn = document.getElementById('sound-icon-on');
   const iconOff = document.getElementById('sound-icon-off');
   const btn = document.getElementById('toggle-sound-btn');
+  const sheetLabel = document.getElementById('sheet-sound-label');
   if (iconOn && iconOff) {
     iconOn.style.display = soundEnabled ? 'inline-block' : 'none';
     iconOff.style.display = soundEnabled ? 'none' : 'inline-block';
   }
   if (btn) {
     btn.classList.toggle('active', soundEnabled);
+  }
+  if (sheetLabel) {
+    sheetLabel.textContent = soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
   }
 }
 
@@ -1299,12 +1839,7 @@ function restoreSnapshot(snapshotId) {
   if (!target) return;
 
   const pointsMap = target.points || {};
-  students = students.map(s => ({
-    ...s,
-    points: pointsMap[s.stt] || 0
-  }));
-
-  saveData();
+  enqueueOp({ type: 'replace_all', points: pointsMap }, true);
   renderStats();
   renderTable();
   playSound('success');
@@ -1312,225 +1847,613 @@ function restoreSnapshot(snapshotId) {
   showToast(`Đã khôi phục thành công: ${target.total} điểm (${target.count} HS) lúc ${target.time}!`);
 }
 
-// Initialize data from localStorage or default
+// ═════════════════════════════════════════════════════════════
+// REAL-TIME MULTI-DEVICE ATOMIC SYNC ENGINE
+// ═════════════════════════════════════════════════════════════
+const OUTBOX_KEY = 'ntmk_bonus_outbox_v1';
+const META_KEY = 'ntmk_bonus_meta_v1';
+const CLIENT_ID_KEY = 'ntmk_bonus_client_id_v1';
+const CLOUD_DIRECT_URL = 'https://api.restful-api.dev/objects/ff808181a09d98f701a1d05a1f2e17fa';
+
+function getClientId() {
+  try {
+    let cid = localStorage.getItem(CLIENT_ID_KEY);
+    if (!cid) {
+      cid = 'd_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      localStorage.setItem(CLIENT_ID_KEY, cid);
+    }
+    return cid;
+  } catch (e) {
+    return 'd_' + Math.random().toString(36).slice(2, 10);
+  }
+}
+
+const CLIENT_ID = getClientId();
+let opSeq = 0;
+let cloudPoints = {};
+let cloudVersion = 0;
+let cloudResetAt = null;
+let cloudUpdatedAt = null;
+let pendingOps = [];
 let isInitialSyncDone = false;
+let cloudPushTimer = null;
+let isFlushingOutbox = false;
+let flushRequestedAgain = false;
+let isSyncingCloud = false;
+let retryTimer = null;
+let retryDelayMs = 3000;
+let livePollTimer = null;
+let lastUserActivityAt = Date.now();
+
+// Same-browser multi-tab instant channel
+const syncChannel = (typeof BroadcastChannel !== 'undefined')
+  ? new BroadcastChannel('ntmk_bonus_sync_v2')
+  : null;
+
+function createOpId() {
+  opSeq += 1;
+  return `${CLIENT_ID}_${Date.now().toString(36)}_${opSeq}`;
+}
+
+function loadOutboxFromStorage() {
+  try {
+    const raw = localStorage.getItem(OUTBOX_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveOutboxToStorage() {
+  try {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(pendingOps));
+  } catch (e) {}
+}
+
+function saveMetaToStorage() {
+  try {
+    localStorage.setItem(META_KEY, JSON.stringify({
+      version: cloudVersion,
+      resetAt: cloudResetAt,
+      updatedAt: cloudUpdatedAt,
+      cloudPoints
+    }));
+  } catch (e) {}
+}
+
+function loadMetaFromStorage() {
+  try {
+    const raw = localStorage.getItem(META_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyOpsLocally(basePoints, opsList) {
+  const map = {};
+  for (let i = 1; i <= STUDENTS_RAW.length; i++) {
+    const key = String(i);
+    const v = Number(basePoints[key] ?? basePoints[i] ?? 0);
+    map[key] = Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
+  }
+  for (const op of opsList) {
+    if (!op || typeof op !== 'object') continue;
+    if (op.type === 'delta') {
+      const k = String(op.stt);
+      map[k] = Math.max(0, (map[k] || 0) + Math.round(Number(op.delta) || 0));
+    } else if (op.type === 'set') {
+      const k = String(op.stt);
+      map[k] = Math.max(0, Math.round(Number(op.value) || 0));
+    } else if (op.type === 'all_delta') {
+      const d = Math.round(Number(op.delta) || 0);
+      for (let i = 1; i <= STUDENTS_RAW.length; i++) {
+        const k = String(i);
+        map[k] = Math.max(0, (map[k] || 0) + d);
+      }
+    } else if (op.type === 'replace_all') {
+      const inc = op.points || {};
+      for (let i = 1; i <= STUDENTS_RAW.length; i++) {
+        const k = String(i);
+        const v = Number(inc[k] ?? inc[i] ?? 0);
+        map[k] = Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
+      }
+    } else if (op.type === 'reset_all') {
+      for (let i = 1; i <= STUDENTS_RAW.length; i++) {
+        map[String(i)] = 0;
+      }
+    }
+  }
+  return map;
+}
+
+function recomputeStudentsFromState() {
+  const projected = applyOpsLocally(cloudPoints, pendingOps);
+  students = STUDENTS_RAW.map(base => ({
+    ...base,
+    points: projected[String(base.stt)] || 0
+  }));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+  } catch (e) {}
+  return projected;
+}
+
+function broadcastStateToTabs(type = 'state_update') {
+  if (!syncChannel) return;
+  try {
+    syncChannel.postMessage({
+      sender: CLIENT_ID,
+      type,
+      cloudPoints,
+      cloudVersion,
+      cloudResetAt,
+      cloudUpdatedAt,
+      pendingOps
+    });
+  } catch (e) {}
+}
+
+function enqueueOps(opsArray, immediate = false) {
+  lastUserActivityAt = Date.now();
+  const stamped = opsArray.map(op => ({
+    ...op,
+    id: op.id || createOpId(),
+    ts: Date.now()
+  }));
+  pendingOps.push(...stamped);
+  saveOutboxToStorage();
+  recomputeStudentsFromState();
+  broadcastStateToTabs('local_enqueue');
+
+  const count = pendingOps.length;
+  updateSyncStatus('saving', count > 1 ? `Đang gửi (${count} thao tác)...` : 'Đang gửi lên Cloud...');
+
+  clearTimeout(cloudPushTimer);
+  if (immediate) {
+    cloudPushTimer = null;
+    flushOutbox(false);
+  } else {
+    cloudPushTimer = setTimeout(() => {
+      cloudPushTimer = null;
+      flushOutbox(false);
+    }, 120);
+  }
+}
+
+function enqueueOp(op, immediate = false) {
+  enqueueOps([op], immediate);
+}
+
+// Initialize data from localStorage + persisted outbox, then live sync
 function initData() {
   updateSoundIcon();
   updateSyncStatus('saving', 'Đang kết nối Cloud...');
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      // Map stored points to base student list
-      students = STUDENTS_RAW.map(base => {
-        const found = parsed.find(p => p.stt === base.stt || p.id === base.id);
-        return {
-          ...base,
-          points: (found && typeof found.points === 'number') ? found.points : 0
-        };
-      });
-    } else {
-      students = STUDENTS_RAW.map(base => ({ ...base, points: 0 }));
-    }
-  } catch (e) {
-    students = STUDENTS_RAW.map(base => ({ ...base, points: 0 }));
+  pendingOps = loadOutboxFromStorage();
+  const savedMeta = loadMetaFromStorage();
+
+  if (savedMeta && savedMeta.cloudPoints) {
+    cloudPoints = savedMeta.cloudPoints;
+    cloudVersion = Number(savedMeta.version) || 0;
+    cloudResetAt = savedMeta.resetAt || null;
+    cloudUpdatedAt = savedMeta.updatedAt || null;
+  } else {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const map = {};
+        if (Array.isArray(parsed)) {
+          parsed.forEach(p => {
+            if (p && p.stt != null) map[String(p.stt)] = Number(p.points) || 0;
+          });
+        }
+        cloudPoints = map;
+      }
+    } catch (e) {}
   }
+
+  recomputeStudentsFromState();
   renderStats();
   renderTable();
-  syncWithCloud(false);
+
+  if (pendingOps.length > 0) {
+    flushOutbox(false);
+  } else {
+    syncWithCloud(false);
+  }
+  scheduleNextLivePoll();
 }
 
 function saveData(skipCloud = false) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
   } catch (e) {}
-
-  if (!skipCloud) {
+  if (!skipCloud && pendingOps.length > 0) {
     scheduleCloudPush();
   }
 }
 
-let cloudPushTimer = null;
 function scheduleCloudPush() {
-  updateSyncStatus('saving', 'Đang xác nhận lưu Cloud...');
   clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(() => {
-    pushToCloud(false);
-  }, 80);
+    cloudPushTimer = null;
+    flushOutbox(false);
+  }, 120);
 }
 
 function manualSaveCloud() {
-  pushToCloud(true);
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer = null;
+  if (pendingOps.length > 0) {
+    flushOutbox(true);
+  } else {
+    syncWithCloud(true);
+  }
 }
 
-async function pushToCloud(isManual = false, isReset = false) {
-  const points = {};
-  let totalPoints = 0;
-  let countWithPoints = 0;
-  students.forEach(s => {
-    const p = s.points || 0;
-    points[s.stt] = p;
-    totalPoints += p;
-    if (p > 0) countWithPoints++;
-  });
+function scheduleRetryFlush() {
+  clearTimeout(retryTimer);
+  if (pendingOps.length === 0) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (navigator.onLine !== false && pendingOps.length > 0) {
+      flushOutbox(false);
+    }
+  }, retryDelayMs);
+  retryDelayMs = Math.min(15000, Math.round(retryDelayMs * 1.8));
+}
 
-  // Safeguard: Never overwrite cloud with 0 unless explicit reset
-  if (totalPoints === 0 && !isReset) {
+async function flushViaDirectCloudFallback(batch) {
+  // Read latest remote state -> idempotently merge batch -> PUT
+  const curRes = await fetch(`${CLOUD_DIRECT_URL}?t=${Date.now()}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(4000)
+  });
+  if (!curRes.ok) throw new Error('Direct cloud read failed');
+  const curJson = await curRes.json();
+  const data = curJson.data || {};
+  const existingPoints = data.points || {};
+  const recentList = Array.isArray(data.recentOpIds) ? [...data.recentOpIds] : [];
+  const recentSet = new Set(recentList);
+
+  const opsToApply = batch.filter(op => !recentSet.has(op.id));
+  const mergedPoints = applyOpsLocally(existingPoints, opsToApply);
+  const nowIso = new Date().toISOString();
+  const hasReset = opsToApply.some(op => op.type === 'reset_all');
+  const nextVersion = opsToApply.length > 0 ? (Number(data.version) || 0) + 1 : (Number(data.version) || 0);
+  const nextResetAt = hasReset ? nowIso : (data.resetAt || null);
+  opsToApply.forEach(op => {
+    recentSet.add(op.id);
+    recentList.push(op.id);
+  });
+  const trimmedRecent = recentList.slice(-200);
+
+  if (opsToApply.length > 0) {
+    const putRes = await fetch(CLOUD_DIRECT_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'ntmk_bonus_points',
+        data: {
+          version: nextVersion,
+          updatedAt: nowIso,
+          resetAt: nextResetAt,
+          points: mergedPoints,
+          recentOpIds: trimmedRecent
+        }
+      }),
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!putRes.ok) throw new Error('Direct cloud write failed');
+  }
+
+  return {
+    success: true,
+    savedSource: 'cloud_kv_direct',
+    version: nextVersion,
+    updatedAt: nowIso,
+    resetAt: nextResetAt,
+    points: mergedPoints,
+    appliedOpIds: batch.map(o => o.id)
+  };
+}
+
+async function flushOutbox(isManual = false) {
+  if (pendingOps.length === 0) {
+    if (isManual) await syncWithCloud(true);
+    return;
+  }
+  if (isFlushingOutbox) {
+    flushRequestedAgain = true;
     return;
   }
 
-  updateSyncStatus('saving', 'Đang ghi Cloud vĩnh viễn...');
-  let success = false;
-  const payload = isReset ? { action: 'reset_all', points: {} } : { points };
+  isFlushingOutbox = true;
+  flushRequestedAgain = false;
+  clearTimeout(retryTimer);
 
-  // 1. Try internal server API first
+  const batch = [...pendingOps];
+  const batchIds = new Set(batch.map(o => o.id));
+  updateSyncStatus('saving', batch.length > 1 ? `Đang lưu (${batch.length} mục)...` : 'Đang lưu Cloud...');
+
+  let result = null;
+  // 1. Primary: internal atomic API
   try {
     const res = await fetch('/api/bonus-points', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(3500)
+      body: JSON.stringify({ action: 'apply_ops', ops: batch }),
+      signal: AbortSignal.timeout(5000)
     });
     if (res.ok) {
-      success = true;
+      const json = await res.json();
+      if (json && json.success && json.points) {
+        result = json;
+      }
     }
   } catch (err) {}
 
-  // 2. Direct durable backup fallback if API fails
-  if (!success) {
+  // 2. Direct durable cloud fallback (also atomic merge)
+  if (!result) {
     try {
-      const directRes = await fetch('https://api.restful-api.dev/objects/ff808181a09d98f701a1d05a1f2e17fa', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: 'ntmk_bonus_points',
-          data: { updatedAt: new Date().toISOString(), points: isReset ? {} : points }
-        }),
-        signal: AbortSignal.timeout(3500)
-      });
-      if (directRes.ok) {
-        success = true;
-      }
+      result = await flushViaDirectCloudFallback(batch);
     } catch (e) {}
   }
 
-  if (success) {
+  isFlushingOutbox = false;
+
+  if (result && result.points) {
+    // Remove only confirmed ops; keep any brand-new ops added while request was in flight
+    pendingOps = pendingOps.filter(op => !batchIds.has(op.id));
+    saveOutboxToStorage();
+
+    cloudPoints = result.points;
+    cloudVersion = Number(result.version) || cloudVersion;
+    cloudResetAt = result.resetAt || cloudResetAt;
+    cloudUpdatedAt = result.updatedAt || new Date().toISOString();
+    saveMetaToStorage();
+
+    recomputeStudentsFromState();
+    renderStats();
+    renderTable();
+    broadcastStateToTabs('cloud_confirmed');
+
+    retryDelayMs = 3000;
+    const sum = students.reduce((acc, s) => acc + (s.points || 0), 0);
+    const countWithPoints = students.filter(s => (s.points || 0) > 0).length;
     const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    updateSyncStatus('synced', `Đã lưu vĩnh viễn Cloud (${totalPoints}đ • ${now})`);
-    if (isManual) {
-      playSound('success');
-      showToast(`Xác nhận: Đã lưu vĩnh viễn ${totalPoints} điểm (${countWithPoints} HS) lên Cloud!`);
+
+    if (pendingOps.length > 0 || flushRequestedAgain) {
+      flushOutbox(false);
+    } else {
+      updateSyncStatus('synced', `Live Cloud (${sum}đ • ${now})`);
+      if (isManual) {
+        playSound('success');
+        showToast(`Xác nhận: Đã lưu ${sum} điểm (${countWithPoints} HS) lên Cloud!`);
+      }
     }
   } else {
-    updateSyncStatus('local', 'Lưu an toàn cục bộ (Chờ mạng)');
+    const remain = pendingOps.length;
+    updateSyncStatus('local', `Chờ mạng (${remain} chưa lưu)`);
     if (isManual) {
-      showToast('Đã lưu an toàn trên máy; sẽ tự đồng bộ khi có kết nối mạng.', true);
+      showToast(`Chưa có mạng — đã giữ an toàn ${remain} thao tác, tự gửi khi có mạng.`, true);
     }
+    scheduleRetryFlush();
   }
 }
 
 async function verifyCloudData() {
+  if (pendingOps.length > 0) {
+    await flushOutbox(false);
+  }
   updateSyncStatus('saving', 'Đang kiểm tra Cloud...');
   try {
-    const res = await fetch('/api/bonus-points?t=' + Date.now(), { cache: 'no-store' });
+    const res = await fetch('/api/bonus-points?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(4500) });
     if (res.ok) {
       const json = await res.json();
       const points = json.points || {};
       const nonZero = Object.entries(points).filter(([k, v]) => Number(v) > 0);
       const total = nonZero.reduce((s, [k, v]) => s + Number(v), 0);
       const time = json.updatedAt ? new Date(json.updatedAt).toLocaleTimeString('vi-VN') : 'Vừa xong';
-      const msg = `XÁC NHẬN CLOUD AN TOÀN:\n- Tổng điểm trên Cloud: ${total} điểm\n- Số học sinh có điểm: ${nonZero.length} bạn\n- Lần lưu Cloud gần nhất: ${time}\n- Nguồn: ${json.source || 'Cloud KV Store'}\n\nDữ liệu của bạn được bảo toàn vĩnh viễn!`;
+      const pendingNote = pendingOps.length > 0 ? `\n- Đang chờ gửi từ máy này: ${pendingOps.length} thao tác` : '\n- Hàng đợi máy này: Đã đồng bộ sạch (0)';
+      const msg = `XÁC NHẬN ĐỒNG BỘ LIVE:\n- Tổng điểm trên Cloud: ${total} điểm\n- Số học sinh có điểm: ${nonZero.length} bạn\n- Phiên bản đồng bộ: v${json.version || 0}\n- Lần lưu gần nhất: ${time}\n- Nguồn: ${json.source || 'Cloud KV Store'}${pendingNote}`;
       alert(msg);
-      updateSyncStatus('synced', `Đã lưu vĩnh viễn Cloud (${total}đ)`);
+      updateSyncStatus('synced', `Live Cloud (${total}đ)`);
       return;
     }
   } catch (e) {}
-  showToast('Đang kết nối Cloud, dữ liệu đã lưu an toàn trên thiết bị.');
+  showToast('Đang kết nối Cloud, dữ liệu vẫn lưu an toàn trên thiết bị.');
+}
+
+function pointsMapsEqual(a, b) {
+  for (let i = 1; i <= STUDENTS_RAW.length; i++) {
+    const k = String(i);
+    if ((Number(a[k] ?? a[i] ?? 0)) !== (Number(b[k] ?? b[i] ?? 0))) return false;
+  }
+  return true;
 }
 
 async function syncWithCloud(isManual = false) {
+  if (isSyncingCloud) return;
+
+  // Flush unsent local operations FIRST so remote reads never race local edits
+  if (pendingOps.length > 0) {
+    await flushOutbox(isManual);
+    return;
+  }
+
+  isSyncingCloud = true;
   if (isManual) updateSyncStatus('saving', 'Đang kéo dữ liệu...');
-  let pointsMap = null;
+
+  let remoteData = null;
 
   // 1. Fetch from server API with cache buster
   try {
     const res = await fetch('/api/bonus-points?t=' + Date.now(), {
       cache: 'no-store',
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(4500)
     });
     if (res.ok) {
       const json = await res.json();
       if (json.points && typeof json.points === 'object') {
-        pointsMap = json.points;
+        remoteData = {
+          points: json.points,
+          version: Number(json.version) || 0,
+          updatedAt: json.updatedAt || null,
+          resetAt: json.resetAt || null
+        };
       } else if (Array.isArray(json.data) && json.data.length > 0) {
-        pointsMap = {};
-        json.data.forEach(item => {
-          if (item.stt != null) pointsMap[item.stt] = item.points || 0;
-        });
+        const pm = {};
+        json.data.forEach(item => { if (item.stt != null) pm[String(item.stt)] = item.points || 0; });
+        remoteData = { points: pm, version: Number(json.version) || 0, updatedAt: json.updatedAt || null, resetAt: json.resetAt || null };
       }
     }
   } catch (e) {}
 
-  // 2. Direct durable cloud fallback with cache buster
-  if (!pointsMap) {
+  // 2. Direct durable cloud fallback
+  if (!remoteData) {
     try {
-      const res = await fetch('https://api.restful-api.dev/objects/ff808181a09d98f701a1d05a1f2e17fa?t=' + Date.now(), {
+      const res = await fetch(`${CLOUD_DIRECT_URL}?t=${Date.now()}`, {
         cache: 'no-store',
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(4500)
       });
       if (res.ok) {
         const json = await res.json();
         if (json.data?.points && typeof json.data.points === 'object') {
-          pointsMap = json.data.points;
-        } else if (Array.isArray(json.data?.students) && json.data.students.length > 0) {
-          pointsMap = {};
-          json.data.students.forEach(item => {
-            if (item.stt != null) pointsMap[item.stt] = item.points || 0;
-          });
+          remoteData = {
+            points: json.data.points,
+            version: Number(json.data.version) || 0,
+            updatedAt: json.data.updatedAt || null,
+            resetAt: json.data.resetAt || null
+          };
         }
       }
     } catch (e) {}
   }
 
-  if (pointsMap && Object.keys(pointsMap).length > 0) {
-    const localTotal = students.reduce((acc, s) => acc + (s.points || 0), 0);
-    // Merge cloud points to students safely
-    students = students.map(s => {
-      const cp = typeof pointsMap[s.stt] === 'number' ? pointsMap[s.stt] : 0;
-      const lp = s.points || 0;
-      return {
-        ...s,
-        points: (localTotal === 0 || cp >= lp) ? cp : Math.max(cp, lp)
-      };
-    });
-    saveData(true); // save to localStorage only without pushing again
-    recordSnapshot('Đồng bộ Cloud');
-    renderStats();
-    renderTable();
-    const sum = students.reduce((acc, s) => acc + (s.points || 0), 0);
-    const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-    updateSyncStatus('synced', `Đã đồng bộ (${sum}đ • ${now})`);
-    if (isManual) {
-      playSound('success');
-      showToast(`Đã đồng bộ ${sum} điểm từ Cloud!`);
+  isSyncingCloud = false;
+
+  if (remoteData) {
+    const remoteTotal = Object.values(remoteData.points).reduce((acc, v) => acc + Number(v || 0), 0);
+    const isGenuineReset = Boolean(remoteData.resetAt && remoteData.resetAt !== cloudResetAt);
+    const hasRemoteData = remoteTotal > 0 || isGenuineReset || remoteData.version > 0;
+
+    if (hasRemoteData) {
+      const changed = !pointsMapsEqual(cloudPoints, remoteData.points)
+        || remoteData.version !== cloudVersion
+        || remoteData.resetAt !== cloudResetAt;
+
+      cloudPoints = remoteData.points;
+      cloudVersion = remoteData.version;
+      cloudResetAt = remoteData.resetAt;
+      cloudUpdatedAt = remoteData.updatedAt;
+      saveMetaToStorage();
+
+      if (changed || !isInitialSyncDone) {
+        recomputeStudentsFromState();
+        renderStats();
+        renderTable();
+        if (changed && isInitialSyncDone) {
+          recordSnapshot('Đồng bộ thiết bị khác');
+          broadcastStateToTabs('cloud_pulled');
+        }
+      }
+
+      const sum = students.reduce((acc, s) => acc + (s.points || 0), 0);
+      const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      if (pendingOps.length === 0) {
+        updateSyncStatus('synced', `Live Cloud (${sum}đ • ${now})`);
+      }
+      if (isManual) {
+        playSound('success');
+        showToast(`Đã đồng bộ mới nhất: ${sum} điểm!`);
+      }
     }
-  } else {
-    const localTotal = students.reduce((acc, s) => acc + (s.points || 0), 0);
-    if (localTotal > 0) {
-      pushToCloud(false);
-    } else {
-      updateSyncStatus('synced', 'Đã đồng bộ Cloud');
-    }
+  } else if (isManual) {
+    updateSyncStatus('local', pendingOps.length > 0 ? `Chờ mạng (${pendingOps.length})` : 'Ngoại tuyến');
+    showToast('Không thể kết nối Cloud lúc này — dữ liệu vẫn an toàn trên máy.', true);
   }
   isInitialSyncDone = true;
 }
 
+function scheduleNextLivePoll() {
+  clearTimeout(livePollTimer);
+  if (document.visibilityState !== 'visible') return;
+  const idleMs = Date.now() - lastUserActivityAt;
+  const interval = idleMs < 120000 ? 4000 : 10000; // 4s active live sync, 10s when idle
+  livePollTimer = setTimeout(async () => {
+    if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+      if (pendingOps.length > 0) {
+        await flushOutbox(false);
+      } else {
+        await syncWithCloud(false);
+      }
+    }
+    scheduleNextLivePoll();
+  }, interval);
+}
+
+// Listen for instant same-browser multi-tab sync
+if (syncChannel) {
+  syncChannel.onmessage = (event) => {
+    const msg = event.data;
+    if (!msg || msg.sender === CLIENT_ID) return;
+    if (msg.cloudPoints) {
+      cloudPoints = msg.cloudPoints;
+      cloudVersion = Number(msg.cloudVersion) || cloudVersion;
+      cloudResetAt = msg.cloudResetAt || cloudResetAt;
+      cloudUpdatedAt = msg.cloudUpdatedAt || cloudUpdatedAt;
+    }
+    if (Array.isArray(msg.pendingOps)) {
+      pendingOps = msg.pendingOps;
+    }
+    recomputeStudentsFromState();
+    renderStats();
+    renderTable();
+    const sum = students.reduce((acc, s) => acc + (s.points || 0), 0);
+    if (pendingOps.length === 0) {
+      updateSyncStatus('synced', `Live Cloud (${sum}đ)`);
+    }
+  };
+}
+
+// Fallback cross-tab sync via localStorage event
+window.addEventListener('storage', (e) => {
+  if (e.key === META_KEY || e.key === OUTBOX_KEY) {
+    const meta = loadMetaFromStorage();
+    if (meta && meta.cloudPoints) {
+      cloudPoints = meta.cloudPoints;
+      cloudVersion = Number(meta.version) || cloudVersion;
+      cloudResetAt = meta.resetAt || cloudResetAt;
+    }
+    pendingOps = loadOutboxFromStorage();
+    recomputeStudentsFromState();
+    renderStats();
+    renderTable();
+  }
+});
+
 function updateSyncStatus(type, text) {
   const badge = document.getElementById('cloud-sync-status');
   const label = document.getElementById('cloud-sync-text');
+  const shortLabel = document.getElementById('cloud-sync-short');
   if (!badge || !label) return;
 
   label.textContent = text;
+  if (shortLabel) {
+    const ptsMatch = text.match(/(\d+đ)/);
+    if (ptsMatch) {
+      shortLabel.textContent = ptsMatch[1];
+    } else if (type === 'saving') {
+      shortLabel.textContent = 'Đang lưu...';
+    } else if (type === 'synced') {
+      shortLabel.textContent = 'Cloud OK';
+    } else {
+      shortLabel.textContent = 'Cục bộ';
+    }
+  }
   if (type === 'saving') {
     badge.style.background = 'rgba(245, 158, 11, 0.12)';
     badge.style.borderColor = 'rgba(245, 158, 11, 0.35)';
@@ -1665,9 +2588,7 @@ function confirmAddAllStudents(customDelta = null) {
   if (!confirmed) return;
 
   recordSnapshot(`Trước khi ${actionText.toLowerCase()} cả lớp (${signStr})`);
-  students.forEach(s => {
-    s.points = Math.max(0, (s.points || 0) + delta);
-  });
+  enqueueOp({ type: 'all_delta', delta });
 
   actionHistory.push({
     stt: 0,
@@ -1686,12 +2607,11 @@ function confirmAddAllStudents(customDelta = null) {
     try { window.navigator.vibrate([30, 40, 30]); } catch (e) {}
   }
 
-  saveData();
   recordSnapshot(`Cả lớp (${signStr} điểm)`);
   renderStats();
   renderTable();
   updateHistoryBar();
-  showToast(`Đã ${actionText.toLowerCase()} ${signStr} điểm cho tất cả 45 học sinh!`);
+  showToast(`Đã ${actionText.toLowerCase()} ${signStr} điểm cho tất cả 45 học sinh!`, false, true);
 }
 
 function setQuickDelta(delta) {
@@ -1722,7 +2642,12 @@ function setQuickDelta(delta) {
 function updateQuickSuggestions() {
   const inputEl = document.getElementById('quick-input');
   const suggestionsEl = document.getElementById('quick-suggestions');
+  const clearBtn = document.getElementById('quick-clear-btn');
   if (!inputEl || !suggestionsEl) return;
+
+  if (clearBtn) {
+    clearBtn.classList.toggle('visible', inputEl.value.length > 0);
+  }
 
   const raw = inputEl.value.trim();
   if (!raw || /[,;\n]/.test(raw)) {
@@ -1775,22 +2700,27 @@ function applySuggestion(stt, delta) {
   if (inputEl) {
     inputEl.value = '';
   }
+  const clearBtn = document.getElementById('quick-clear-btn');
+  if (clearBtn) clearBtn.classList.remove('visible');
   if (suggestionsEl) {
     suggestionsEl.innerHTML = '';
     suggestionsEl.style.display = 'none';
   }
 }
 
-// Add points to student by STT
+// Add points to student by STT (atomic delta op)
 function addPointsToStudent(stt, delta, reason = 'Cộng nhanh') {
-  const target = students.find(s => s.stt === stt);
-  if (!target) return;
+  const existing = students.find(s => s.stt === stt);
+  if (!existing) return;
 
-  target.points = Math.max(0, (target.points || 0) + delta);
+  enqueueOp({ type: 'delta', stt, delta });
+  const target = students.find(s => s.stt === stt) || existing;
+
   actionHistory.push({
     stt: target.stt,
     fullName: target.fullName,
     delta: delta,
+    opType: 'delta',
     time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
   });
 
@@ -1804,12 +2734,11 @@ function addPointsToStudent(stt, delta, reason = 'Cộng nhanh') {
     try { window.navigator.vibrate(20); } catch (e) {}
   }
 
-  saveData();
   recordSnapshot(`${target.fullName} (${delta > 0 ? '+' : ''}${delta})`);
   renderStats();
   renderTable(target.stt);
   const signStr = delta > 0 ? `+${delta}` : `${delta}`;
-  showToast(`${signStr} điểm cho ${target.fullName} (Tổng: ${target.points})`);
+  showToast(`${signStr} điểm cho ${target.fullName} (Tổng: ${target.points})`, false, true);
   updateHistoryBar();
 }
 
@@ -1854,6 +2783,8 @@ function handleQuickSubmit() {
     ambiguityEl.style.display = 'none';
     addPointsToStudent(matches[0].stt, parsed.delta);
     inputEl.value = '';
+    const clearBtn = document.getElementById('quick-clear-btn');
+    if (clearBtn) clearBtn.classList.remove('visible');
     return;
   }
 
@@ -1869,6 +2800,7 @@ function handleInlineBulkSubmit(raw) {
   let updatedCount = 0;
   const updatedNames = [];
   const notFoundList = [];
+  const batchOps = [];
 
   tokens.forEach(tok => {
     const parsed = parseToken(tok, currentQuickDelta);
@@ -1884,7 +2816,7 @@ function handleInlineBulkSubmit(raw) {
         const exactFull = matches.find(s => s.fullName.toLowerCase() === parsed.query.toLowerCase());
         target = exactStt || exactTen || exactFull || matches[0];
       }
-      target.points = Math.max(0, (target.points || 0) + parsed.delta);
+      batchOps.push({ type: 'delta', stt: target.stt, delta: parsed.delta });
       updatedCount++;
       const sign = parsed.delta > 0 ? `+${parsed.delta}` : `${parsed.delta}`;
       updatedNames.push(`${target.ten} (${sign})`);
@@ -1892,6 +2824,7 @@ function handleInlineBulkSubmit(raw) {
         stt: target.stt,
         fullName: target.fullName,
         delta: parsed.delta,
+        opType: 'delta',
         time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
       });
     }
@@ -1902,7 +2835,7 @@ function handleInlineBulkSubmit(raw) {
       try { window.navigator.vibrate([20, 30, 20]); } catch (e) {}
     }
     playSound('success');
-    saveData();
+    enqueueOps(batchOps);
     recordSnapshot(`Cộng hàng loạt (${updatedCount} HS)`);
     renderStats();
     renderTable();
@@ -1910,6 +2843,8 @@ function handleInlineBulkSubmit(raw) {
 
     const inputEl = document.getElementById('quick-input');
     if (inputEl) inputEl.value = '';
+    const clearBtn = document.getElementById('quick-clear-btn');
+    if (clearBtn) clearBtn.classList.remove('visible');
     const suggEl = document.getElementById('quick-suggestions');
     if (suggEl) {
       suggEl.innerHTML = '';
@@ -2066,40 +3001,44 @@ function promptCustomPoints(stt) {
     return;
   }
   const delta = num - current;
-  target.points = num;
+  enqueueOp({ type: 'set', stt: target.stt, value: num });
   actionHistory.push({
     stt: target.stt,
     fullName: target.fullName,
     delta: delta,
+    opType: 'set',
+    prevValue: current,
     time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
   });
-  saveData();
+  recordSnapshot(`${target.fullName} (đặt ${num}đ)`);
   renderStats();
   renderTable(target.stt);
-  showToast(`Cập nhật điểm cho ${target.fullName}: ${num} điểm`);
+  showToast(`Cập nhật điểm cho ${target.fullName}: ${num} điểm`, false, true);
   updateHistoryBar();
 }
 
-// Undo feature
+// Undo feature (atomic inverse op)
 function undoLastAction() {
   if (actionHistory.length === 0) return;
   const last = actionHistory.pop();
   if (last.stt === 0) {
-    students.forEach(s => {
-      s.points = Math.max(0, (s.points || 0) - last.delta);
-    });
-    saveData();
+    enqueueOp({ type: 'all_delta', delta: -last.delta });
     renderStats();
     renderTable();
-    showToast(`Đã hoàn tác: ${last.fullName} (-${last.delta} điểm)`);
+    const revStr = -last.delta > 0 ? `+${-last.delta}` : `${-last.delta}`;
+    showToast(`Đã hoàn tác: ${last.fullName} (${revStr} điểm)`);
   } else {
     const target = students.find(s => s.stt === last.stt);
     if (target) {
-      target.points = Math.max(0, (target.points || 0) - last.delta);
-      saveData();
+      if (last.opType === 'set' && typeof last.prevValue === 'number') {
+        enqueueOp({ type: 'set', stt: last.stt, value: last.prevValue });
+      } else {
+        enqueueOp({ type: 'delta', stt: last.stt, delta: -last.delta });
+      }
       renderStats();
       renderTable(target.stt);
-      showToast(`Đã hoàn tác: ${last.fullName} (-${last.delta} điểm)`);
+      const revStr = -last.delta > 0 ? `+${-last.delta}` : `${-last.delta}`;
+      showToast(`Đã hoàn tác: ${last.fullName} (${revStr} điểm)`);
     }
   }
   updateHistoryBar();
@@ -2108,6 +3047,15 @@ function undoLastAction() {
 function updateHistoryBar() {
   const bar = document.getElementById('history-bar');
   const text = document.getElementById('history-text');
+  const dockUndoBtn = document.getElementById('dock-undo-btn');
+  const dockUndoBadge = document.getElementById('dock-undo-badge');
+  if (dockUndoBtn) {
+    dockUndoBtn.classList.toggle('dock-disabled', actionHistory.length === 0);
+  }
+  if (dockUndoBadge) {
+    dockUndoBadge.textContent = actionHistory.length > 9 ? '9+' : String(actionHistory.length);
+    dockUndoBadge.classList.toggle('visible', actionHistory.length > 0);
+  }
   if (actionHistory.length === 0) {
     bar.style.display = 'none';
     return;
@@ -2130,7 +3078,7 @@ function renderStats() {
   const lastActionEl = document.getElementById('stat-last-action');
   if (actionHistory.length > 0) {
     const last = actionHistory[actionHistory.length - 1];
-    lastActionEl.textContent = `${last.fullName} (+${last.delta})`;
+    lastActionEl.textContent = `${last.fullName} (${last.delta >= 0 ? '+' : ''}${last.delta})`;
   } else {
     lastActionEl.textContent = 'Chưa có';
   }
@@ -2199,14 +3147,14 @@ function renderTable(highlightStt = null) {
         <td class="col-ten">
           <span class="badge-ten">${s.ten}</span>
         </td>
-        <td style="text-align: center;">
+        <td class="points-col" style="text-align: center;">
           <span class="points-badge ${hasPoints ? 'has-points' : ''}" onclick="promptCustomPoints(${s.stt})" title="Nhấp để nhập điểm trực tiếp">
             ${s.points || 0}
           </span>
         </td>
-        <td style="text-align: center;">
+        <td class="actions-col" style="text-align: center;">
           <div class="actions-cell" style="justify-content: center;">
-            <button type="button" class="point-action-btn" onclick="modifyPoints(${s.stt}, 1)" title="Cộng 1 điểm">+1</button>
+            <button type="button" class="point-action-btn btn-add-primary" onclick="modifyPoints(${s.stt}, 1)" title="Cộng 1 điểm">+1</button>
             <button type="button" class="point-action-btn" onclick="modifyPoints(${s.stt}, 2)" title="Cộng 2 điểm">+2</button>
             <button type="button" class="point-action-btn btn-sub" onclick="modifyPoints(${s.stt}, -1)" title="Trừ 1 điểm">-1</button>
           </div>
@@ -2222,14 +3170,12 @@ function confirmResetAll() {
   if (!confirmed) return;
 
   recordSnapshot('Trước khi xóa tất cả điểm');
-  students.forEach(s => s.points = 0);
   actionHistory = [];
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(students)); } catch (e) {}
+  enqueueOp({ type: 'reset_all' }, true);
   renderStats();
   renderTable();
   updateHistoryBar();
 
-  pushToCloud(false, true);
   playSound('deduct');
   showToast('Đã xóa tất cả điểm về 0 (có thể bấm "Khôi Phục" để lấy lại)');
 }
@@ -2330,17 +3276,98 @@ function copyTableText() {
   });
 }
 
-// Toast message helper
+// Toast message helper with optional 1-tap undo
 let toastTimeout;
-function showToast(msg, isError = false) {
+function showToast(msg, isError = false, allowUndo = false) {
   const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.style.background = isError ? '#ef4444' : '#10b981';
+  toast.innerHTML = '';
+  const textSpan = document.createElement('span');
+  textSpan.textContent = msg;
+  toast.appendChild(textSpan);
+  if (allowUndo && actionHistory.length > 0) {
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'toast-undo-btn';
+    undoBtn.textContent = 'Hoàn tác';
+    undoBtn.onclick = () => {
+      toast.classList.remove('show');
+      undoLastAction();
+    };
+    toast.appendChild(undoBtn);
+  }
+  toast.style.background = isError ? '#dc2626' : '#0f172a';
   toast.classList.add('show');
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toast.classList.remove('show');
-  }, 2400);
+  }, allowUndo ? 3200 : 2400);
+}
+
+// Mobile UX Helpers
+function openToolsSheet() {
+  const sheet = document.getElementById('mobile-tools-sheet');
+  const addAllSheet = document.getElementById('sheet-add-all-delta');
+  if (addAllSheet) {
+    addAllSheet.textContent = currentQuickDelta > 0 ? `+${currentQuickDelta}` : `${currentQuickDelta}`;
+  }
+  if (sheet) sheet.classList.add('open');
+}
+
+function closeToolsSheet() {
+  const sheet = document.getElementById('mobile-tools-sheet');
+  if (sheet) sheet.classList.remove('open');
+}
+
+function focusQuickInput() {
+  const panel = document.getElementById('quick-add-panel');
+  const input = document.getElementById('quick-input');
+  if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    if (input) input.focus();
+  }, 180);
+}
+
+function focusSearchInput() {
+  const input = document.getElementById('table-search');
+  if (input) {
+    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => input.focus(), 180);
+  }
+}
+
+function clearQuickInput() {
+  const input = document.getElementById('quick-input');
+  const clearBtn = document.getElementById('quick-clear-btn');
+  const suggEl = document.getElementById('quick-suggestions');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  if (clearBtn) clearBtn.classList.remove('visible');
+  if (suggEl) {
+    suggEl.innerHTML = '';
+    suggEl.style.display = 'none';
+  }
+}
+
+function handleTableSearchInput() {
+  const input = document.getElementById('table-search');
+  const clearBtn = document.getElementById('search-clear-btn');
+  if (clearBtn && input) {
+    clearBtn.classList.toggle('visible', input.value.length > 0);
+  }
+  renderTable();
+}
+
+function clearSearchInput() {
+  const input = document.getElementById('table-search');
+  const clearBtn = document.getElementById('search-clear-btn');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  if (clearBtn) clearBtn.classList.remove('visible');
+  renderTable();
 }
 
 // Keyboard shortcuts
@@ -2362,28 +3389,60 @@ document.addEventListener('keydown', (e) => {
 // Start app
 initData();
 
-// Network status listeners
-window.addEventListener('online', () => {
-  showToast('Đã có mạng trở lại — Tự động đồng bộ Cloud...');
-  syncWithCloud(true);
-});
-window.addEventListener('offline', () => {
-  updateSyncStatus('local', 'Ngoại tuyến (Lưu an toàn máy)');
-  showToast('Mất kết nối mạng — dữ liệu vẫn lưu an toàn trên máy.', true);
+// Track activity for adaptive live polling
+['pointerdown', 'keydown'].forEach(evt => {
+  window.addEventListener(evt, () => {
+    lastUserActivityAt = Date.now();
+  }, { passive: true });
 });
 
-// Auto background sync when tab becomes visible or every 30s
+// Warn only if closing with unsent offline operations
+window.addEventListener('beforeunload', (e) => {
+  if (pendingOps.length > 0) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// Network status listeners — flush outbox FIRST before pulling
+window.addEventListener('online', () => {
+  retryDelayMs = 3000;
+  if (pendingOps.length > 0) {
+    showToast(`Đã có mạng trở lại — Đang gửi ${pendingOps.length} thao tác chờ...`);
+    flushOutbox(false);
+  } else {
+    showToast('Đã có mạng trở lại — Đang đồng bộ Cloud...');
+    syncWithCloud(true);
+  }
+  scheduleNextLivePoll();
+});
+window.addEventListener('offline', () => {
+  updateSyncStatus('local', pendingOps.length > 0 ? `Chờ mạng (${pendingOps.length} chưa lưu)` : 'Ngoại tuyến (Lưu máy)');
+  showToast('Mất kết nối mạng — mọi thao tác sẽ tự đồng bộ khi có mạng.', true);
+});
+
+// Instant sync when returning to tab or window focus
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
+    lastUserActivityAt = Date.now();
+    if (pendingOps.length > 0) {
+      flushOutbox(false);
+    } else {
+      syncWithCloud(false);
+    }
+    scheduleNextLivePoll();
+  } else {
+    clearTimeout(livePollTimer);
+  }
+});
+window.addEventListener('focus', () => {
+  lastUserActivityAt = Date.now();
+  if (pendingOps.length > 0) {
+    flushOutbox(false);
+  } else {
     syncWithCloud(false);
   }
 });
-window.addEventListener('focus', () => syncWithCloud(false));
-setInterval(() => {
-  if (document.visibilityState === 'visible') {
-    syncWithCloud(false);
-  }
-}, 30000);
 </script>
 
 <!-- Emergency Restore Modal -->
@@ -2402,6 +3461,78 @@ setInterval(() => {
         <div id="snapshot-list" style="max-height: 280px; overflow-y: auto; padding-right: 4px;"></div>
         <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="closeRestoreModal()">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Bottom Thumb Dock -->
+<nav class="mobile-dock" aria-label="Thao tác nhanh trên điện thoại">
+    <button type="button" class="dock-btn dock-primary" onclick="focusQuickInput()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span>Ghi nhanh</span>
+    </button>
+    <button type="button" class="dock-btn" onclick="focusSearchInput()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <span>Tìm HS</span>
+    </button>
+    <button type="button" id="dock-undo-btn" class="dock-btn dock-disabled" onclick="undoLastAction()">
+        <span id="dock-undo-badge" class="dock-badge">0</span>
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a5 5 0 015 5v2M3 10l5-5M3 10l5 5"></path></svg>
+        <span>Hoàn tác</span>
+    </button>
+    <button type="button" class="dock-btn" onclick="openToolsSheet()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        <span>Tiện ích</span>
+    </button>
+</nav>
+
+<!-- Mobile Tools Bottom Sheet -->
+<div id="mobile-tools-sheet" class="sheet-overlay" onclick="if(event.target===this) closeToolsSheet()">
+    <div class="sheet-panel">
+        <div class="sheet-grab"></div>
+        <div class="sheet-head">
+            <div class="sheet-title">Tiện ích quản lý điểm</div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeToolsSheet()" style="min-height: 34px; padding: 4px 12px;">Đóng</button>
+        </div>
+        <div class="sheet-grid">
+            <button type="button" class="sheet-tile tile-primary" onclick="closeToolsSheet(); manualSaveCloud();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                <span>Lưu Cloud</span>
+            </button>
+            <button type="button" class="sheet-tile" onclick="closeToolsSheet(); syncWithCloud(true);">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span>Đồng bộ Cloud</span>
+            </button>
+            <button type="button" class="sheet-tile" onclick="closeToolsSheet(); confirmAddAllStudents();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span>Cả lớp (<span id="sheet-add-all-delta">+1</span>)</span>
+            </button>
+            <button type="button" class="sheet-tile" onclick="closeToolsSheet(); toggleBulkMode(); focusQuickInput();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                <span>Nhập hàng loạt</span>
+            </button>
+            <button type="button" class="sheet-tile" onclick="closeToolsSheet(); openRestoreModal();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>Khôi phục bản lưu</span>
+            </button>
+            <button type="button" class="sheet-tile" onclick="toggleSound();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                <span id="sheet-sound-label">Âm thanh: Bật</span>
+            </button>
+            <button type="button" class="sheet-tile" onclick="closeToolsSheet(); exportToCSV();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span>Xuất Excel</span>
+            </button>
+            <button type="button" class="sheet-tile" onclick="closeToolsSheet(); copyTableText();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                <span>Sao chép bảng</span>
+            </button>
+        </div>
+        <div class="sheet-danger-wrap">
+            <button type="button" class="sheet-danger-btn" onclick="closeToolsSheet(); confirmResetAll();">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                <span>Xóa tất cả điểm về 0</span>
+            </button>
         </div>
     </div>
 </div>

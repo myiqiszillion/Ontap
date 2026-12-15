@@ -3,13 +3,22 @@ const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { app } = require('../server.js');
+const bonusHandler = require('../api/bonus-points.js');
 
 describe('Hidden Bonus Points Site (/diem-cong)', () => {
   const filePath = path.join(__dirname, '..', 'public', 'diem-cong.html');
 
   test('public/diem-cong.html exists and is accessible', () => {
     assert.ok(fs.existsSync(filePath), 'diem-cong.html must exist');
+  });
+
+  test('inline JavaScript in diem-cong.html has valid syntax', () => {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const match = content.match(/<script>([\s\S]*?)<\/script>/);
+    assert.ok(match, 'Must contain inline script');
+    assert.doesNotThrow(() => new vm.Script(match[1]), 'Inline JS must parse cleanly');
   });
 
   test('contains all 45 students accurately transcribed', () => {
@@ -47,43 +56,225 @@ describe('Hidden Bonus Points Site (/diem-cong)', () => {
     assert.strictEqual(rewrite.destination, '/diem-cong.html');
   });
 
-  test('api/bonus-points GET and POST sync endpoints work correctly', async () => {
+  test('api/bonus-points GET and legacy POST sync endpoints work correctly', async () => {
+    bonusHandler.resetTestStore({ 1: 10, 2: 5 });
     const server = app.listen(0);
     const port = server.address().port;
     try {
-      // 1. POST save
       const postRes = await fetch(`http://127.0.0.1:${port}/api/bonus-points`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           students: [
-            { stt: 1, id: "2503892386", fullName: "Nguyễn Ngọc Quỳnh An", points: 3 }
+            { stt: 1, id: '2503892386', fullName: 'Nguyễn Ngọc Quỳnh An', points: 13 }
           ]
         })
       });
       assert.strictEqual(postRes.status, 200);
       const postJson = await postRes.json();
       assert.strictEqual(postJson.success, true);
+      assert.strictEqual(postJson.points['1'], 13);
 
-      // 2. GET retrieve
       const getRes = await fetch(`http://127.0.0.1:${port}/api/bonus-points`);
       assert.strictEqual(getRes.status, 200);
       const getJson = await getRes.json();
       assert.ok(Array.isArray(getJson.data), 'data must be an array');
+      assert.strictEqual(getJson.points['1'], 13);
+      assert.strictEqual(getJson.points['2'], 5);
     } finally {
       server.close();
     }
   });
 
-  test('contains whole-class point addition feature (Cộng Cả Lớp / All Students)', () => {
+  test('multi-device concurrent atomic deltas merge without losing any updates', async () => {
+    bonusHandler.resetTestStore({ 1: 10, 2: 20, 3: 5 });
+    const server = app.listen(0);
+    const port = server.address().port;
+    const endpoint = `http://127.0.0.1:${port}/api/bonus-points`;
+    try {
+      // Simulate 3 devices acting simultaneously:
+      // Device A: +1 STT 1, +2 STT 2
+      // Device B: +1 STT 1, -2 STT 3
+      // Device C: +3 STT 1, +1 STT 4
+      const [resA, resB, resC] = await Promise.all([
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'apply_ops',
+            ops: [
+              { id: 'devA_1', type: 'delta', stt: 1, delta: 1 },
+              { id: 'devA_2', type: 'delta', stt: 2, delta: 2 }
+            ]
+          })
+        }).then(r => r.json()),
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'apply_ops',
+            ops: [
+              { id: 'devB_1', type: 'delta', stt: 1, delta: 1 },
+              { id: 'devB_2', type: 'delta', stt: 3, delta: -2 }
+            ]
+          })
+        }).then(r => r.json()),
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'apply_ops',
+            ops: [
+              { id: 'devC_1', type: 'delta', stt: 1, delta: 3 },
+              { id: 'devC_2', type: 'delta', stt: 4, delta: 1 }
+            ]
+          })
+        }).then(r => r.json())
+      ]);
+
+      assert.strictEqual(resA.success, true);
+      assert.strictEqual(resB.success, true);
+      assert.strictEqual(resC.success, true);
+
+      const finalState = await fetch(endpoint).then(r => r.json());
+      assert.strictEqual(finalState.points['1'], 15, 'STT 1 must be 10 + 1 + 1 + 3 = 15');
+      assert.strictEqual(finalState.points['2'], 22, 'STT 2 must be 20 + 2 = 22');
+      assert.strictEqual(finalState.points['3'], 3, 'STT 3 must be 5 - 2 = 3');
+      assert.strictEqual(finalState.points['4'], 1, 'STT 4 must be 0 + 1 = 1');
+      assert.strictEqual(finalState.version, 4, 'Version must increment once per batch');
+    } finally {
+      server.close();
+    }
+  });
+
+  test('idempotency: retrying the same opId twice never double-counts points', async () => {
+    bonusHandler.resetTestStore({ 7: 8 });
+    const server = app.listen(0);
+    const port = server.address().port;
+    const endpoint = `http://127.0.0.1:${port}/api/bonus-points`;
+    try {
+      const payload = JSON.stringify({
+        action: 'apply_ops',
+        ops: [{ id: 'retry_op_001', type: 'delta', stt: 7, delta: 2 }]
+      });
+
+      const first = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      }).then(r => r.json());
+      assert.strictEqual(first.points['7'], 10);
+      assert.deepStrictEqual(first.appliedOpIds, ['retry_op_001']);
+
+      // Simulate flaky network retrying identical opId
+      const second = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      }).then(r => r.json());
+      assert.strictEqual(second.points['7'], 10, 'Duplicate opId must NOT double-count');
+      assert.deepStrictEqual(second.skippedOpIds, ['retry_op_001']);
+    } finally {
+      server.close();
+    }
+  });
+
+  test('stress test: 20 simultaneous device requests converge with 100% accuracy', async () => {
+    bonusHandler.resetTestStore({ 11: 0, 22: 10 });
+    const server = app.listen(0);
+    const port = server.address().port;
+    const endpoint = `http://127.0.0.1:${port}/api/bonus-points`;
+    try {
+      const requests = [];
+      for (let i = 1; i <= 20; i++) {
+        requests.push(
+          fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'apply_ops',
+              ops: [
+                { id: `stress_add_${i}`, type: 'delta', stt: 11, delta: 1 },
+                { id: `stress_sub_${i}`, type: 'delta', stt: 22, delta: -1 }
+              ]
+            })
+          }).then(r => r.json())
+        );
+      }
+      const results = await Promise.all(requests);
+      assert.ok(results.every(r => r.success));
+
+      const finalState = await fetch(endpoint).then(r => r.json());
+      assert.strictEqual(finalState.points['11'], 20, '20 concurrent +1 ops must equal 20');
+      assert.strictEqual(finalState.points['22'], 0, '20 concurrent -1 ops from 10 must clamp cleanly at 0');
+    } finally {
+      server.close();
+    }
+  });
+
+  test('all_delta, set, reset_all and replace_all ops update version and resetAt cleanly', async () => {
+    bonusHandler.resetTestStore({ 1: 5, 2: 10 });
+    const server = app.listen(0);
+    const port = server.address().port;
+    const endpoint = `http://127.0.0.1:${port}/api/bonus-points`;
+    try {
+      // Whole-class +2
+      const r1 = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'apply_ops', ops: [{ id: 'all_1', type: 'all_delta', delta: 2 }] })
+      }).then(r => r.json());
+      assert.strictEqual(r1.points['1'], 7);
+      assert.strictEqual(r1.points['2'], 12);
+      assert.strictEqual(r1.points['45'], 2);
+
+      // Direct set
+      const r2 = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'apply_ops', ops: [{ id: 'set_1', type: 'set', stt: 1, value: 99 }] })
+      }).then(r => r.json());
+      assert.strictEqual(r2.points['1'], 99);
+
+      // Reset all
+      const r3 = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'apply_ops', ops: [{ id: 'rst_1', type: 'reset_all' }] })
+      }).then(r => r.json());
+      assert.strictEqual(r3.points['1'], 0);
+      assert.strictEqual(r3.points['45'], 0);
+      assert.ok(r3.resetAt, 'resetAt must be recorded on explicit reset_all');
+
+      // Snapshot restore via replace_all
+      const r4 = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'apply_ops',
+          ops: [{ id: 'rep_1', type: 'replace_all', points: { 1: 15, 2: 24 } }]
+        })
+      }).then(r => r.json());
+      assert.strictEqual(r4.points['1'], 15);
+      assert.strictEqual(r4.points['2'], 24);
+      assert.strictEqual(r4.points['3'], 0);
+    } finally {
+      server.close();
+    }
+  });
+
+  test('contains whole-class point addition feature and live sync primitives', () => {
     const content = fs.readFileSync(filePath, 'utf8');
     assert.match(content, /id="btn-add-all"/, 'Must contain Cộng Cả Lớp button');
     assert.match(content, /confirmAddAllStudents/, 'Must contain confirmAddAllStudents function');
     assert.match(content, /isAllStudentsQuery/, 'Must support all/tat ca keyword detection');
+    assert.match(content, /BroadcastChannel/, 'Must support multi-tab BroadcastChannel sync');
+    assert.match(content, /apply_ops/, 'Must use atomic apply_ops endpoint');
+    assert.match(content, /ntmk_bonus_outbox_v1/, 'Must persist offline outbox in localStorage');
   });
 
-  test('api/bonus-points parses map object format properly for local fallback', () => {
-    const localBonusHandler = require('../api/bonus-points.js');
-    assert.ok(typeof localBonusHandler === 'function');
+  test('sw.js bypasses /api/bonus-points so live sync is never served from stale cache', () => {
+    const swContent = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
+    assert.match(swContent, /\/api\/bonus-points/, 'sw.js must explicitly bypass /api/bonus-points');
   });
 });
