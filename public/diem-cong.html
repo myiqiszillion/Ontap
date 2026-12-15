@@ -1892,7 +1892,7 @@ const syncChannel = (typeof BroadcastChannel !== 'undefined')
 
 function createOpId() {
   opSeq += 1;
-  return `${CLIENT_ID}_${Date.now().toString(36)}_${opSeq}`;
+  return `${CLIENT_ID.slice(-3)}${Date.now().toString(36).slice(-4)}${opSeq.toString(36)}`;
 }
 
 function loadOutboxFromStorage() {
@@ -2128,22 +2128,24 @@ async function flushViaDirectCloudFallback(batch) {
     recentSet.add(op.id);
     recentList.push(op.id);
   });
-  const trimmedRecent = recentList.slice(-200);
+  let trimmedRecent = recentList.slice(-16);
 
   if (opsToApply.length > 0) {
+    const buildBody = (opList) => {
+      const d = { version: nextVersion, updatedAt: nowIso, points: mergedPoints };
+      if (nextResetAt) d.resetAt = nextResetAt;
+      if (opList.length > 0) d.recentOpIds = opList;
+      return JSON.stringify({ name: 'ntmk_bonus_points', data: d });
+    };
+    let putBody = buildBody(trimmedRecent);
+    while (putBody.length > 680 && trimmedRecent.length > 0) {
+      trimmedRecent = trimmedRecent.slice(1);
+      putBody = buildBody(trimmedRecent);
+    }
     const putRes = await fetch(CLOUD_DIRECT_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: 'ntmk_bonus_points',
-        data: {
-          version: nextVersion,
-          updatedAt: nowIso,
-          resetAt: nextResetAt,
-          points: mergedPoints,
-          recentOpIds: trimmedRecent
-        }
-      }),
+      body: putBody,
       signal: AbortSignal.timeout(4000)
     });
     if (!putRes.ok) throw new Error('Direct cloud write failed');

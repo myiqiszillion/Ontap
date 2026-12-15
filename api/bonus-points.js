@@ -4,7 +4,8 @@ const path = require('path');
 
 const CLOUD_OBJECT_ID = 'ff808181a09d98f701a1d05a1f2e17fa';
 const CLOUD_FALLBACK_URL = `https://api.restful-api.dev/objects/${CLOUD_OBJECT_ID}`;
-const MAX_RECENT_OP_IDS = 200;
+const MAX_RECENT_OP_IDS = 16;
+const MAX_CLOUD_PAYLOAD_BYTES = 680;
 const TOTAL_STUDENTS = 45;
 
 // In-memory test store isolated from production
@@ -180,20 +181,32 @@ async function readCloudState(bypassCoalesce = false) {
   return inflightCloudRead;
 }
 
+function buildCompactCloudPayload(state) {
+  let ops = Array.isArray(state.recentOpIds) ? state.recentOpIds.slice(-MAX_RECENT_OP_IDS) : [];
+  const makeBody = (opList) => {
+    const data = {
+      version: state.version,
+      updatedAt: state.updatedAt,
+      points: state.points
+    };
+    if (state.resetAt) data.resetAt = state.resetAt;
+    if (opList.length > 0) data.recentOpIds = opList;
+    return JSON.stringify({ name: 'ntmk_bonus_points', data });
+  };
+  let body = makeBody(ops);
+  while (body.length > MAX_CLOUD_PAYLOAD_BYTES && ops.length > 0) {
+    ops = ops.slice(1);
+    body = makeBody(ops);
+  }
+  return { body, keptOpIds: ops };
+}
+
 async function writeCloudState(state) {
+  const { body } = buildCompactCloudPayload(state);
   const cloudResp = await fetch(CLOUD_FALLBACK_URL, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name: 'ntmk_bonus_points',
-      data: {
-        version: state.version,
-        updatedAt: state.updatedAt,
-        resetAt: state.resetAt,
-        points: state.points,
-        recentOpIds: state.recentOpIds
-      }
-    }),
+    body,
     signal: AbortSignal.timeout(4000)
   });
   return cloudResp.ok;
@@ -393,8 +406,10 @@ async function handler(req, res) {
 
           savedSource = 'cloud_kv';
 
-          // Verify our opIds survived (guards against simultaneous cross-container PUT on serverless)
-          const opIdsToVerify = result.appliedOpIds;
+          // Verify our kept opIds survived (guards against simultaneous cross-container PUT on serverless)
+          const { keptOpIds } = buildCompactCloudPayload(finalState);
+          const keptSet = new Set(keptOpIds);
+          const opIdsToVerify = result.appliedOpIds.filter(id => keptSet.has(id));
           if (opIdsToVerify.length === 0) break;
 
           try {
@@ -531,6 +546,7 @@ async function handler(req, res) {
 }
 
 handler.applyOperations = applyOperations;
+handler.buildCompactCloudPayload = buildCompactCloudPayload;
 handler.resetTestStore = (initialPoints = { 1: 3 }) => {
   testState = {
     version: 1,

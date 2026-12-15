@@ -277,4 +277,18 @@ describe('Hidden Bonus Points Site (/diem-cong)', () => {
     const swContent = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     assert.match(swContent, /\/api\/bonus-points/, 'sw.js must explicitly bypass /api/bonus-points');
   });
+
+  test('buildCompactCloudPayload keeps payload safely under 680 bytes for 45 students', () => {
+    const points = {};
+    for (let i = 1; i <= 45; i++) points[String(i)] = 35;
+    const manyOps = Array.from({ length: 100 }, (_, i) => `c1a2b3_${i}`);
+    const { body } = bonusHandler.buildCompactCloudPayload({
+      version: 99,
+      updatedAt: new Date().toISOString(),
+      resetAt: null,
+      points,
+      recentOpIds: manyOps
+    });
+    assert.ok(body.length <= 680, `Payload must be <= 680 bytes, got ${body.length}`);
+  });
 });
