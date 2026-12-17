@@ -2703,6 +2703,24 @@ function findStudents(query) {
   const normContains = students.filter(s => removeVietnameseTones(s.fullName).includes(qNorm));
   if (normContains.length > 0) return normContains;
 
+  // 8. Abbreviated middle initial form (e.g. "m.anh", "m.ánh", "q.anh", "k.vy")
+  const abbrMatch = qLower.match(/^([a-zđ])\.\s*(.+)$/);
+  if (abbrMatch) {
+    const initNorm = removeVietnameseTones(abbrMatch[1]);
+    const tailLower = abbrMatch[2].trim();
+    const tailNorm = removeVietnameseTones(tailLower);
+    const abbrAccented = students.filter(s => {
+      const words = s.fullName.toLowerCase().split(/\s+/);
+      return words.length >= 2 && words[words.length - 1] === tailLower && removeVietnameseTones(words[words.length - 2]).startsWith(initNorm);
+    });
+    if (abbrAccented.length > 0) return abbrAccented;
+    const abbrNorm = students.filter(s => {
+      const words = removeVietnameseTones(s.fullName).split(/\s+/);
+      return words.length >= 2 && words[words.length - 1] === tailNorm && words[words.length - 2].startsWith(initNorm);
+    });
+    if (abbrNorm.length > 0) return abbrNorm;
+  }
+
   return [];
 }
 
@@ -2749,6 +2767,116 @@ function parseToken(rawToken, defaultDelta = 1) {
   }
 
   return { query, delta };
+}
+
+// Strict span matcher for space-separated multi-student inputs (e.g. "tuấn mi sơn nhật", "gia bảo minh anh")
+function findStrictSpanMatches(phrase) {
+  const qRaw = phrase.trim();
+  if (!qRaw) return [];
+
+  // 1. Exact STT (1..45)
+  if (/^\d{1,2}$/.test(qRaw)) {
+    const num = parseInt(qRaw, 10);
+    const byStt = students.filter(s => s.stt === num);
+    if (byStt.length > 0) return byStt;
+  }
+
+  const qLower = qRaw.toLowerCase();
+  const qNorm = removeVietnameseTones(qRaw);
+
+  // 2. Exact full name (accented, then accentless)
+  const exactFull = students.filter(s => s.fullName.toLowerCase() === qLower);
+  if (exactFull.length > 0) return exactFull;
+  const normFull = students.filter(s => removeVietnameseTones(s.fullName) === qNorm);
+  if (normFull.length > 0) return normFull;
+
+  // 3. Exact first name 'ten' (accented, then accentless)
+  const exactTen = students.filter(s => s.ten.toLowerCase() === qLower);
+  if (exactTen.length > 0) return exactTen;
+  const normTen = students.filter(s => removeVietnameseTones(s.ten) === qNorm);
+  if (normTen.length > 0) return normTen;
+
+  // 4. Word-aligned suffix of fullName (e.g. "gia bảo", "minh anh", "quỳnh anh", "minh ánh")
+  const exactSuffix = students.filter(s => s.fullName.toLowerCase().endsWith(' ' + qLower));
+  if (exactSuffix.length > 0) return exactSuffix;
+  const normSuffix = students.filter(s => removeVietnameseTones(s.fullName).endsWith(' ' + qNorm));
+  if (normSuffix.length > 0) return normSuffix;
+
+  // 5. Abbreviated middle initial form (e.g. "m.anh", "m.ánh", "q.anh", "k.vy", "k.linh", "k.như", "y.trang")
+  const abbrMatch = qLower.match(/^([a-zđ])\.\s*(.+)$/);
+  if (abbrMatch) {
+    const initNorm = removeVietnameseTones(abbrMatch[1]);
+    const tailLower = abbrMatch[2].trim();
+    const tailNorm = removeVietnameseTones(tailLower);
+    const abbrAccented = students.filter(s => {
+      const words = s.fullName.toLowerCase().split(/\s+/);
+      if (words.length < 2) return false;
+      const last = words[words.length - 1];
+      const prev = removeVietnameseTones(words[words.length - 2]);
+      return last === tailLower && prev.startsWith(initNorm);
+    });
+    if (abbrAccented.length > 0) return abbrAccented;
+    const abbrNorm = students.filter(s => {
+      const words = removeVietnameseTones(s.fullName).split(/\s+/);
+      if (words.length < 2) return false;
+      return words[words.length - 1] === tailNorm && words[words.length - 2].startsWith(initNorm);
+    });
+    if (abbrNorm.length > 0) return abbrNorm;
+  }
+
+  return [];
+}
+
+// Expand a single token into multiple student items when separated by spaces (e.g. "tuấn mi sơn nhật")
+function expandMultiStudentToken(rawToken, defaultDelta = 1) {
+  const parsed = parseToken(rawToken, defaultDelta);
+  if (!parsed) return [];
+
+  if (isAllStudentsQuery(parsed.query) || findStudents(parsed.query).length > 0) {
+    return [{ raw: rawToken, query: parsed.query, delta: parsed.delta }];
+  }
+
+  const words = parsed.query.split(/\s+/).filter(Boolean);
+  if (words.length < 2) {
+    return [{ raw: rawToken, query: parsed.query, delta: parsed.delta }];
+  }
+
+  const entries = [];
+  let matchedAny = false;
+  let i = 0;
+
+  while (i < words.length) {
+    let bestLen = 0;
+    let bestSpan = '';
+    const maxLen = Math.min(4, words.length - i);
+
+    for (let len = maxLen; len >= 1; len--) {
+      const candidate = words.slice(i, i + len).join(' ');
+      if (findStrictSpanMatches(candidate).length > 0) {
+        bestLen = len;
+        bestSpan = candidate;
+        break;
+      }
+    }
+
+    if (bestLen > 0) {
+      matchedAny = true;
+      let itemDelta = parsed.delta;
+      let step = bestLen;
+      const nextWord = words[i + bestLen];
+      if (nextWord && /^[+-]\d+$/.test(nextWord)) {
+        itemDelta = parseInt(nextWord, 10);
+        step += 1;
+      }
+      entries.push({ raw: bestSpan, query: bestSpan, delta: itemDelta });
+      i += step;
+    } else {
+      entries.push({ raw: words[i], query: words[i], delta: parsed.delta });
+      i += 1;
+    }
+  }
+
+  return matchedAny ? entries : [{ raw: rawToken, query: parsed.query, delta: parsed.delta }];
 }
 
 // Quick Point Delta State & Suggestions
@@ -2854,6 +2982,25 @@ function updateQuickSuggestions() {
 
   const matches = findStudents(query);
   if (matches.length === 0) {
+    // Check if user typed space-separated list like "tuấn mi sơn nhật"
+    const expanded = expandMultiStudentToken(raw, currentQuickDelta);
+    const resolved = expanded
+      .map(item => ({ item, matches: findStudents(item.query) }))
+      .filter(x => x.matches.length > 0);
+    if (resolved.length >= 2) {
+      suggestionsEl.style.display = 'flex';
+      const previewNames = resolved.map(x => {
+        const s = x.matches[0];
+        const sign = x.item.delta > 0 ? `+${x.item.delta}` : `${x.item.delta}`;
+        return `${s.ten} (${sign})`;
+      });
+      suggestionsEl.innerHTML = `<button type="button" class="sugg-chip" onclick="handleInlineBulkSubmit(document.getElementById('quick-input').value.trim())">
+        <span class="sugg-stt">${resolved.length}</span>
+        <span class="sugg-name">Nhận diện ${resolved.length} bạn: ${previewNames.slice(0, 5).join(', ')}${previewNames.length > 5 ? '...' : ''}</span>
+        <span class="sugg-delta">Áp dụng</span>
+      </button>`;
+      return;
+    }
     suggestionsEl.innerHTML = '';
     suggestionsEl.style.display = 'none';
     return;
@@ -2954,6 +3101,12 @@ function handleQuickSubmit() {
   }
 
   if (matches.length === 0) {
+    const expanded = expandMultiStudentToken(raw, currentQuickDelta);
+    const hasExpandedMatches = expanded.length > 1 && expanded.some(item => findStudents(item.query).length > 0);
+    if (hasExpandedMatches) {
+      handleInlineBulkSubmit(raw);
+      return;
+    }
     playSound('deduct');
     showToast(`Không tìm thấy học sinh nào khớp với "${parsed.query}"`, true);
     return;
@@ -2983,31 +3136,33 @@ function handleInlineBulkSubmit(raw) {
   const batchOps = [];
 
   tokens.forEach(tok => {
-    const parsed = parseToken(tok, currentQuickDelta);
-    if (!parsed) return;
-    const matches = findStudents(parsed.query);
-    if (matches.length === 0) {
-      notFoundList.push(parsed.query);
-    } else {
-      let target = matches[0];
-      if (matches.length > 1) {
-        const exactStt = matches.find(s => String(s.stt) === parsed.query);
-        const exactTen = matches.find(s => s.ten.toLowerCase() === parsed.query.toLowerCase());
-        const exactFull = matches.find(s => s.fullName.toLowerCase() === parsed.query.toLowerCase());
-        target = exactStt || exactTen || exactFull || matches[0];
+    const subItems = expandMultiStudentToken(tok, currentQuickDelta);
+    subItems.forEach(parsed => {
+      if (!parsed) return;
+      const matches = findStudents(parsed.query);
+      if (matches.length === 0) {
+        notFoundList.push(parsed.query);
+      } else {
+        let target = matches[0];
+        if (matches.length > 1) {
+          const exactStt = matches.find(s => String(s.stt) === parsed.query);
+          const exactTen = matches.find(s => s.ten.toLowerCase() === parsed.query.toLowerCase());
+          const exactFull = matches.find(s => s.fullName.toLowerCase() === parsed.query.toLowerCase());
+          target = exactStt || exactTen || exactFull || matches[0];
+        }
+        batchOps.push({ type: 'delta', stt: target.stt, delta: parsed.delta });
+        updatedCount++;
+        const sign = parsed.delta > 0 ? `+${parsed.delta}` : `${parsed.delta}`;
+        updatedNames.push(`${target.ten} (${sign})`);
+        actionHistory.push({
+          stt: target.stt,
+          fullName: target.fullName,
+          delta: parsed.delta,
+          opType: 'delta',
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+        });
       }
-      batchOps.push({ type: 'delta', stt: target.stt, delta: parsed.delta });
-      updatedCount++;
-      const sign = parsed.delta > 0 ? `+${parsed.delta}` : `${parsed.delta}`;
-      updatedNames.push(`${target.ten} (${sign})`);
-      actionHistory.push({
-        stt: target.stt,
-        fullName: target.fullName,
-        delta: parsed.delta,
-        opType: 'delta',
-        time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-      });
-    }
+    });
   });
 
   if (updatedCount > 0) {
@@ -3106,19 +3261,21 @@ function handleBulkSubmit() {
   let ambiguousItems = [];
 
   tokens.forEach(rawToken => {
-    const parsed = parseToken(rawToken, defaultDelta);
-    if (!parsed) return;
+    const subItems = expandMultiStudentToken(rawToken, defaultDelta);
+    subItems.forEach(parsed => {
+      if (!parsed) return;
 
-    const matches = findStudents(parsed.query);
-    if (matches.length === 0) {
-      notFound.push(rawToken);
-    } else if (matches.length === 1) {
-      addPointsToStudent(matches[0].stt, parsed.delta, 'Cộng SLL');
-      addedCount++;
-      totalPointsAdded += parsed.delta;
-    } else {
-      ambiguousItems.push({ raw: rawToken, matches, delta: parsed.delta });
-    }
+      const matches = findStudents(parsed.query);
+      if (matches.length === 0) {
+        notFound.push(parsed.raw || rawToken);
+      } else if (matches.length === 1) {
+        addPointsToStudent(matches[0].stt, parsed.delta, 'Cộng SLL');
+        addedCount++;
+        totalPointsAdded += parsed.delta;
+      } else {
+        ambiguousItems.push({ raw: parsed.raw || rawToken, matches, delta: parsed.delta });
+      }
+    });
   });
 
   let resultHtml = `<div style="padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--primary); font-weight: 600;">

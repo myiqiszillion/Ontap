@@ -312,4 +312,60 @@ describe('Hidden Bonus Points Site (/diem-cong)', () => {
     assert.strictEqual(fn(4.5), 0);
     assert.strictEqual(fn(0), 0);
   });
+
+  test('expandMultiStudentToken splits space-separated student lists accurately', () => {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const rawMatch = content.match(/const STUDENTS_RAW = (\[[\s\S]*?\]);/);
+    const toneMatch = content.match(/function removeVietnameseTones\(str\) \{[\s\S]*?\n\}/);
+    const findMatch = content.match(/function findStudents\(query\) \{[\s\S]*?\n\}/);
+    const parseMatch = content.match(/function parseToken\(rawToken, defaultDelta = 1\) \{[\s\S]*?\n\}/);
+    const strictMatch = content.match(/function findStrictSpanMatches\(phrase\) \{[\s\S]*?\n\}/);
+    const expandMatch = content.match(/function expandMultiStudentToken\(rawToken, defaultDelta = 1\) \{[\s\S]*?\n\}/);
+    const allMatch = content.match(/function isAllStudentsQuery\(q\) \{[\s\S]*?\n\}/);
+    const ctx = vm.createContext({});
+    vm.runInContext([
+      rawMatch[0],
+      'let students = STUDENTS_RAW.map(s => ({ ...s, points: 0 }));',
+      toneMatch[0],
+      allMatch[0],
+      findMatch[0],
+      parseMatch[0],
+      strictMatch[0],
+      expandMatch[0]
+    ].join('\n'), ctx);
+
+    const toArr = (arr) => Array.from(arr);
+
+    // 1. Space-separated single names: "tuấn mi sơn nhật"
+    const r1 = ctx.expandMultiStudentToken('tuấn mi sơn nhật', 1);
+    assert.deepStrictEqual(toArr(r1.map(x => ctx.findStudents(x.query)[0].stt)), [39, 19, 32, 26]);
+    assert.deepStrictEqual(toArr(r1.map(x => x.delta)), [1, 1, 1, 1]);
+
+    // 2. Space-separated with trailing delta: "tuấn mi sơn nhật +2"
+    const r2 = ctx.expandMultiStudentToken('tuấn mi sơn nhật +2', 1);
+    assert.deepStrictEqual(toArr(r2.map(x => ctx.findStudents(x.query)[0].stt)), [39, 19, 32, 26]);
+    assert.deepStrictEqual(toArr(r2.map(x => x.delta)), [2, 2, 2, 2]);
+
+    // 3. Multi-word names mixed in: "gia bảo minh anh sơn"
+    const r3 = ctx.expandMultiStudentToken('gia bảo minh anh sơn', 1);
+    assert.deepStrictEqual(toArr(r3.map(x => ctx.findStudents(x.query)[0].stt)), [5, 3, 32]);
+
+    // 4. Per-student signed deltas: "tuấn +2 mi -1 sơn nhật"
+    const r4 = ctx.expandMultiStudentToken('tuấn +2 mi -1 sơn nhật', 1);
+    assert.deepStrictEqual(toArr(r4.map(x => ctx.findStudents(x.query)[0].stt)), [39, 19, 32, 26]);
+    assert.deepStrictEqual(toArr(r4.map(x => x.delta)), [2, -1, 1, 1]);
+
+    // 5. Space-separated STTs: "7 11 19"
+    const r5 = ctx.expandMultiStudentToken('7 11 19', 1);
+    assert.deepStrictEqual(toArr(r5.map(x => ctx.findStudents(x.query)[0].stt)), [7, 11, 19]);
+
+    // 6. Abbreviated forms: "m.anh k.vy"
+    const r6 = ctx.expandMultiStudentToken('m.anh k.vy', 1);
+    assert.deepStrictEqual(toArr(r6.map(x => ctx.findStudents(x.query)[0].stt)), [3, 43]);
+
+    // 7. Single full name stays single
+    const r7 = ctx.expandMultiStudentToken('Trương Minh Anh', 1);
+    assert.strictEqual(r7.length, 1);
+    assert.strictEqual(ctx.findStudents(r7[0].query)[0].stt, 3);
+  });
 });
