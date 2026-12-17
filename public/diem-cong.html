@@ -476,6 +476,114 @@
         .points-badge:hover {
             transform: scale(1.08);
         }
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 56px;
+            padding: 4px 10px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            border: 1px solid var(--border);
+            background: var(--bg-gray);
+            color: var(--text-muted);
+        }
+        .grade-badge.grade-15 {
+            background: rgba(139, 92, 246, 0.14);
+            color: #6d28d9;
+            border-color: rgba(139, 92, 246, 0.35);
+        }
+        .grade-badge.grade-125 {
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .grade-badge.grade-1 {
+            background: rgba(59, 130, 246, 0.12);
+            color: #1d4ed8;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .grade-badge.grade-mid {
+            background: rgba(245, 158, 11, 0.12);
+            color: #b45309;
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+        [data-theme="dark"] .grade-badge.grade-15 { color: #c4b5fd; }
+        [data-theme="dark"] .grade-badge.grade-125 { color: #6ee7b7; }
+        [data-theme="dark"] .grade-badge.grade-1 { color: #93c5fd; }
+        [data-theme="dark"] .grade-badge.grade-mid { color: #fcd34d; }
+
+        .mobile-grade-sub {
+            display: none;
+        }
+        .tier-summary-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+        }
+        .tier-summary-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+        .tier-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .tier-chip:hover {
+            border-color: var(--primary);
+        }
+        .tier-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+        .tier-scale-box {
+            display: none;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--bg-gray);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .tier-scale-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .tier-scale-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            font-variant-numeric: tabular-nums;
+        }
 
         .actions-cell {
             display: flex;
@@ -1176,8 +1284,41 @@
 
             /* Clean Mobile Student Rows */
             .col-id,
-            .col-ten {
+            .col-ten,
+            .grade-col {
                 display: none !important;
+            }
+            .points-col {
+                flex-shrink: 0;
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+            }
+            .mobile-grade-sub {
+                display: inline-block;
+                font-size: 0.68rem;
+                font-weight: 800;
+                line-height: 1.1;
+                font-variant-numeric: tabular-nums;
+                color: var(--primary);
+            }
+            .mobile-grade-sub.grade-15 { color: #6d28d9; }
+            .mobile-grade-sub.grade-125 { color: #047857; }
+            .mobile-grade-sub.grade-1 { color: #1d4ed8; }
+            .mobile-grade-sub.grade-mid { color: #b45309; }
+            .mobile-grade-sub.grade-0 { color: var(--text-muted); }
+            .tier-summary-bar {
+                padding: 6px 8px;
+                gap: 5px;
+                margin-bottom: 10px;
+            }
+            .tier-summary-label {
+                display: none;
+            }
+            .tier-chip {
+                padding: 4px 8px;
+                font-size: 0.74rem;
             }
             .table-responsive {
                 border-radius: 12px;
@@ -1552,6 +1693,19 @@
 
     <!-- Student Table Panel -->
     <div class="panel">
+        <div id="tier-summary-bar" class="tier-summary-bar"></div>
+        <div id="tier-scale-box" class="tier-scale-box">
+            <strong>Thang quy đổi điểm bonus hoạt động trên lớp:</strong>
+            <div class="tier-scale-grid">
+                <div class="tier-scale-item"><span>Từ 36 trở lên</span><strong>+1,5 điểm</strong></div>
+                <div class="tier-scale-item"><span>25 – 35,5</span><strong>+1,25 điểm</strong></div>
+                <div class="tier-scale-item"><span>18 – 24,5</span><strong>+1 điểm</strong></div>
+                <div class="tier-scale-item"><span>13 – 17,5</span><strong>+0,75 điểm</strong></div>
+                <div class="tier-scale-item"><span>10 – 12,5</span><strong>+0,5 điểm</strong></div>
+                <div class="tier-scale-item"><span>5 – 9,5</span><strong>+0,25 điểm</strong></div>
+                <div class="tier-scale-item"><span>Dưới 5</span><strong>0 điểm</strong></div>
+            </div>
+        </div>
         <div class="toolbar">
             <div class="search-box">
                 <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -1582,6 +1736,7 @@
                         <th>Họ và Tên</th>
                         <th class="col-ten">Tên Gọi</th>
                         <th style="text-align: center;">Điểm Cộng</th>
+                        <th class="grade-col" style="text-align: center;">Quy Đổi</th>
                         <th style="text-align: center;">Thao Tác Nhanh</th>
                     </tr>
                 </thead>
@@ -1853,7 +2008,73 @@ function restoreSnapshot(snapshotId) {
 const OUTBOX_KEY = 'ntmk_bonus_outbox_v1';
 const META_KEY = 'ntmk_bonus_meta_v1';
 const CLIENT_ID_KEY = 'ntmk_bonus_client_id_v1';
-const CLOUD_DIRECT_URL = 'https://api.restful-api.dev/objects/ff808181a09d98f701a1d05a1f2e17fa';
+const CLOUD_DIRECT_URL = 'https://ntmk-bonus-sync.nghiavanle-official.workers.dev';
+
+let currentTierFilter = 'all';
+
+function convertBonusToGrade(bonus) {
+  const b = Number(bonus) || 0;
+  if (b >= 36) return 1.5;
+  if (b >= 25) return 1.25;
+  if (b >= 18) return 1;
+  if (b >= 13) return 0.75;
+  if (b >= 10) return 0.5;
+  if (b >= 5) return 0.25;
+  return 0;
+}
+
+function formatConvertedGrade(val) {
+  return String(val).replace('.', ',');
+}
+
+function getGradeTierClass(val) {
+  if (val >= 1.5) return 'grade-15';
+  if (val >= 1.25) return 'grade-125';
+  if (val >= 1) return 'grade-1';
+  if (val > 0) return 'grade-mid';
+  return 'grade-0';
+}
+
+function setTierFilter(tier) {
+  currentTierFilter = (currentTierFilter === tier) ? 'all' : tier;
+  renderTierSummary();
+  renderTable();
+}
+
+function toggleTierScaleBox() {
+  const box = document.getElementById('tier-scale-box');
+  if (!box) return;
+  box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+}
+
+function renderTierSummary() {
+  const bar = document.getElementById('tier-summary-bar');
+  if (!bar) return;
+  const tiers = [
+    { key: '1.5', label: '+1,5đ', val: 1.5 },
+    { key: '1.25', label: '+1,25đ', val: 1.25 },
+    { key: '1', label: '+1đ', val: 1 },
+    { key: '0.75', label: '+0,75đ', val: 0.75 },
+    { key: '0.5', label: '+0,5đ', val: 0.5 },
+    { key: '0.25', label: '+0,25đ', val: 0.25 },
+    { key: '0', label: '0đ', val: 0 }
+  ];
+  const counts = {};
+  tiers.forEach(t => counts[t.key] = 0);
+  students.forEach(s => {
+    const g = String(convertBonusToGrade(s.points || 0));
+    if (counts[g] !== undefined) counts[g]++;
+  });
+
+  const visibleTiers = tiers.filter(t => counts[t.key] > 0 || currentTierFilter === t.key);
+  let html = '<span class="tier-summary-label">Quy đổi:</span>';
+  html += `<button type="button" class="tier-chip ${currentTierFilter === 'all' ? 'active' : ''}" onclick="setTierFilter('all')">Tất cả (${students.length})</button>`;
+  visibleTiers.forEach(t => {
+    html += `<button type="button" class="tier-chip ${currentTierFilter === t.key ? 'active' : ''}" onclick="setTierFilter('${t.key}')">${t.label}: ${counts[t.key]}</button>`;
+  });
+  html += `<button type="button" class="tier-chip" style="margin-left:auto;" onclick="toggleTierScaleBox()">Bảng mốc</button>`;
+  bar.innerHTML = html;
+}
 
 function getClientId() {
   try {
@@ -2106,60 +2327,16 @@ function scheduleRetryFlush() {
 }
 
 async function flushViaDirectCloudFallback(batch) {
-  // Read latest remote state -> idempotently merge batch -> PUT
-  const curRes = await fetch(`${CLOUD_DIRECT_URL}?t=${Date.now()}`, {
-    cache: 'no-store',
-    signal: AbortSignal.timeout(4000)
+  const res = await fetch(CLOUD_DIRECT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'apply_ops', ops: batch }),
+    signal: AbortSignal.timeout(4500)
   });
-  if (!curRes.ok) throw new Error('Direct cloud read failed');
-  const curJson = await curRes.json();
-  const data = curJson.data || {};
-  const existingPoints = data.points || {};
-  const recentList = Array.isArray(data.recentOpIds) ? [...data.recentOpIds] : [];
-  const recentSet = new Set(recentList);
-
-  const opsToApply = batch.filter(op => !recentSet.has(op.id));
-  const mergedPoints = applyOpsLocally(existingPoints, opsToApply);
-  const nowIso = new Date().toISOString();
-  const hasReset = opsToApply.some(op => op.type === 'reset_all');
-  const nextVersion = opsToApply.length > 0 ? (Number(data.version) || 0) + 1 : (Number(data.version) || 0);
-  const nextResetAt = hasReset ? nowIso : (data.resetAt || null);
-  opsToApply.forEach(op => {
-    recentSet.add(op.id);
-    recentList.push(op.id);
-  });
-  let trimmedRecent = recentList.slice(-16);
-
-  if (opsToApply.length > 0) {
-    const buildBody = (opList) => {
-      const d = { version: nextVersion, updatedAt: nowIso, points: mergedPoints };
-      if (nextResetAt) d.resetAt = nextResetAt;
-      if (opList.length > 0) d.recentOpIds = opList;
-      return JSON.stringify({ name: 'ntmk_bonus_points', data: d });
-    };
-    let putBody = buildBody(trimmedRecent);
-    while (putBody.length > 680 && trimmedRecent.length > 0) {
-      trimmedRecent = trimmedRecent.slice(1);
-      putBody = buildBody(trimmedRecent);
-    }
-    const putRes = await fetch(CLOUD_DIRECT_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: putBody,
-      signal: AbortSignal.timeout(4000)
-    });
-    if (!putRes.ok) throw new Error('Direct cloud write failed');
-  }
-
-  return {
-    success: true,
-    savedSource: 'cloud_kv_direct',
-    version: nextVersion,
-    updatedAt: nowIso,
-    resetAt: nextResetAt,
-    points: mergedPoints,
-    appliedOpIds: batch.map(o => o.id)
-  };
+  if (!res.ok) throw new Error('Direct cloud worker write failed');
+  const json = await res.json();
+  if (!json || !json.success || !json.points) throw new Error('Invalid cloud worker response');
+  return json;
 }
 
 async function flushOutbox(isManual = false) {
@@ -2314,7 +2491,7 @@ async function syncWithCloud(isManual = false) {
     }
   } catch (e) {}
 
-  // 2. Direct durable cloud fallback
+  // 2. Direct durable cloud fallback (Cloudflare Worker + KV)
   if (!remoteData) {
     try {
       const res = await fetch(`${CLOUD_DIRECT_URL}?t=${Date.now()}`, {
@@ -2323,12 +2500,13 @@ async function syncWithCloud(isManual = false) {
       });
       if (res.ok) {
         const json = await res.json();
-        if (json.data?.points && typeof json.data.points === 'object') {
+        const pts = (json.points && typeof json.points === 'object') ? json.points : json.data?.points;
+        if (pts && typeof pts === 'object') {
           remoteData = {
-            points: json.data.points,
-            version: Number(json.data.version) || 0,
-            updatedAt: json.data.updatedAt || null,
-            resetAt: json.data.resetAt || null
+            points: pts,
+            version: Number(json.version ?? json.data?.version) || 0,
+            updatedAt: json.updatedAt || json.data?.updatedAt || null,
+            resetAt: json.resetAt || json.data?.resetAt || null
           };
         }
       }
@@ -3084,6 +3262,7 @@ function renderStats() {
   } else {
     lastActionEl.textContent = 'Chưa có';
   }
+  renderTierSummary();
 }
 
 // Filters & Sorting
@@ -3104,11 +3283,14 @@ function renderTable(highlightStt = null) {
 
   let filtered = [...students];
 
-  // 1. Filter by tabs
+  // 1. Filter by tabs & converted tier
   if (currentFilter === 'has_points') {
     filtered = filtered.filter(s => s.points > 0);
   } else if (currentFilter === 'zero') {
     filtered = filtered.filter(s => s.points === 0);
+  }
+  if (currentTierFilter !== 'all') {
+    filtered = filtered.filter(s => String(convertBonusToGrade(s.points || 0)) === currentTierFilter);
   }
 
   // 2. Filter by search box
@@ -3132,13 +3314,16 @@ function renderTable(highlightStt = null) {
   }
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">Không tìm thấy học sinh phù hợp</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Không tìm thấy học sinh phù hợp</td></tr>`;
     return;
   }
 
   tbody.innerHTML = filtered.map(s => {
     const isHighlight = s.stt === highlightStt;
     const hasPoints = s.points > 0;
+    const gradeVal = convertBonusToGrade(s.points || 0);
+    const gradeStr = formatConvertedGrade(gradeVal);
+    const gradeCls = getGradeTierClass(gradeVal);
     return `
       <tr class="${isHighlight ? 'row-just-updated' : ''}" id="row-${s.stt}">
         <td class="stt-cell">${s.stt}</td>
@@ -3153,6 +3338,10 @@ function renderTable(highlightStt = null) {
           <span class="points-badge ${hasPoints ? 'has-points' : ''}" onclick="promptCustomPoints(${s.stt})" title="Nhấp để nhập điểm trực tiếp">
             ${s.points || 0}
           </span>
+          <span class="mobile-grade-sub ${gradeCls}">${gradeVal > 0 ? '+' : ''}${gradeStr}đ</span>
+        </td>
+        <td class="grade-col" style="text-align: center;">
+          <span class="grade-badge ${gradeCls}">${gradeVal > 0 ? '+' : ''}${gradeStr}đ</span>
         </td>
         <td class="actions-col" style="text-align: center;">
           <div class="actions-cell" style="justify-content: center;">
@@ -3190,16 +3379,26 @@ function exportToCSV() {
 function exportToExcel() {
   const totalPoints = students.reduce((sum, s) => sum + (s.points || 0), 0);
   const studentsWithPoints = students.filter(s => (s.points || 0) > 0).length;
+  const totalGrade = students.reduce((sum, s) => sum + convertBonusToGrade(s.points || 0), 0);
+  const c15 = students.filter(s => convertBonusToGrade(s.points || 0) === 1.5).length;
+  const c125 = students.filter(s => convertBonusToGrade(s.points || 0) === 1.25).length;
+  const c10 = students.filter(s => convertBonusToGrade(s.points || 0) === 1).length;
 
-  const rowsHtml = students.map(s => `
+  const rowsHtml = students.map(s => {
+    const g = convertBonusToGrade(s.points || 0);
+    const gStr = formatConvertedGrade(g);
+    const gColor = g >= 1.5 ? '#6d28d9' : (g >= 1.25 ? '#059669' : (g >= 1 ? '#1d4ed8' : '#64748b'));
+    return `
     <tr>
       <td style="text-align: center; border: 1px solid #cbd5e1; padding: 6px;">${s.stt}</td>
       <td style="mso-number-format:'\\@'; border: 1px solid #cbd5e1; padding: 6px; text-align: center;">${s.id}</td>
       <td style="border: 1px solid #cbd5e1; padding: 6px;">${s.fullName}</td>
       <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">${s.ten}</td>
       <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: bold; color: ${s.points > 0 ? '#059669' : '#64748b'};">${s.points || 0}</td>
+      <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: bold; color: ${gColor};">${gStr}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
   const template = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
@@ -3224,13 +3423,13 @@ function exportToExcel() {
 <body>
   <table>
     <tr>
-      <th colspan="5" style="background-color: #065f46; color: #ffffff; font-size: 14pt; padding: 12px; text-align: center;">
-        BẢNG ĐIỂM CỘNG BÀI TẬP — THPT NGUYỄN THỊ MINH KHAI
+      <th colspan="6" style="background-color: #065f46; color: #ffffff; font-size: 14pt; padding: 12px; text-align: center;">
+        BẢNG ĐIỂM CỘNG &amp; QUY ĐỔI — THPT NGUYỄN THỊ MINH KHAI
       </th>
     </tr>
     <tr>
-      <td colspan="5" style="padding: 6px; color: #475569; font-style: italic;">
-        Ngày xuất: ${new Date().toLocaleDateString('vi-VN')} | Sĩ số: 45 | Số HS có điểm: ${studentsWithPoints} | Tổng điểm: ${totalPoints}
+      <td colspan="6" style="padding: 6px; color: #475569; font-style: italic;">
+        Ngày xuất: ${new Date().toLocaleDateString('vi-VN')} | Sĩ số: 45 | Số HS có điểm: ${studentsWithPoints} | Tổng bonus: ${totalPoints} | Mốc 1,5đ: ${c15} HS • 1,25đ: ${c125} HS • 1đ: ${c10} HS
       </td>
     </tr>
     <thead>
@@ -3239,14 +3438,16 @@ function exportToExcel() {
         <th style="width: 140px; text-align: center;">Mã Học Sinh</th>
         <th style="width: 220px;">Họ Và Tên</th>
         <th style="width: 80px; text-align: center;">Tên</th>
-        <th style="width: 90px; text-align: center;">Điểm Cộng</th>
+        <th style="width: 90px; text-align: center;">Điểm Bonus</th>
+        <th style="width: 100px; text-align: center;">Điểm Quy Đổi</th>
       </tr>
     </thead>
     <tbody>
       ${rowsHtml}
       <tr style="background-color: #f1f5f9; font-weight: bold;">
-        <td colspan="4" style="text-align: right; border: 1px solid #cbd5e1; padding: 8px;">TỔNG CỘNG ĐIỂM:</td>
+        <td colspan="4" style="text-align: right; border: 1px solid #cbd5e1; padding: 8px;">TỔNG CỘNG:</td>
         <td style="text-align: center; border: 1px solid #cbd5e1; padding: 8px; color: #059669; font-size: 12pt;">${totalPoints}</td>
+        <td style="text-align: center; border: 1px solid #cbd5e1; padding: 8px; color: #6d28d9; font-size: 12pt;">${formatConvertedGrade(Number(totalGrade.toFixed(2)))}</td>
       </tr>
     </tbody>
   </table>
@@ -3262,13 +3463,13 @@ function exportToExcel() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Đã xuất file bảng điểm Excel (.XLS)!');
+  showToast('Đã xuất file bảng điểm Excel (.XLS) kèm cột Quy đổi!');
 }
 
 // Copy table text for Excel/Google Sheets
 function copyTableText() {
-  const headers = ['STT', 'Mã HS', 'Họ và Tên', 'Điểm Cộng'];
-  const rows = students.map(s => `${s.stt}\t${s.id}\t${s.fullName}\t${s.points || 0}`);
+  const headers = ['STT', 'Mã HS', 'Họ và Tên', 'Điểm Bonus', 'Điểm Quy Đổi'];
+  const rows = students.map(s => `${s.stt}\t${s.id}\t${s.fullName}\t${s.points || 0}\t${formatConvertedGrade(convertBonusToGrade(s.points || 0))}`);
   const text = [headers.join('\t'), ...rows].join('\n');
 
   navigator.clipboard.writeText(text).then(() => {

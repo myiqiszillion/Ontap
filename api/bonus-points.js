@@ -2,9 +2,9 @@ const { createClient } = require('@supabase/supabase-js');
 const fs = require('fs');
 const path = require('path');
 
-const CLOUD_OBJECT_ID = 'ff808181a09d98f701a1d05a1f2e17fa';
-const CLOUD_FALLBACK_URL = `https://api.restful-api.dev/objects/${CLOUD_OBJECT_ID}`;
-const MAX_RECENT_OP_IDS = 16;
+const CLOUD_WORKER_URL = 'https://ntmk-bonus-sync.nghiavanle-official.workers.dev';
+const CLOUD_FALLBACK_URL = CLOUD_WORKER_URL;
+const MAX_RECENT_OP_IDS = 200;
 const MAX_CLOUD_PAYLOAD_BYTES = 680;
 const TOTAL_STUDENTS = 45;
 
@@ -163,13 +163,14 @@ function applyOperations(currentState, ops, nowIso = new Date().toISOString()) {
 
 async function readCloudState(bypassCoalesce = false) {
   const doFetch = async () => {
-    const resp = await fetch(`${CLOUD_FALLBACK_URL}?t=${Date.now()}`, {
+    const resp = await fetch(`${CLOUD_WORKER_URL}?t=${Date.now()}`, {
       headers: { 'Cache-Control': 'no-cache' },
       signal: AbortSignal.timeout(4000)
     });
     if (!resp.ok) throw new Error(`Cloud GET failed: ${resp.status}`);
     const json = await resp.json();
-    return normalizeCloudState(json.data || {});
+    const raw = (json && json.points && typeof json.points === 'object') ? json : (json.data || {});
+    return normalizeCloudState(raw);
   };
 
   if (bypassCoalesce) return doFetch();
@@ -179,6 +180,17 @@ async function readCloudState(bypassCoalesce = false) {
     });
   }
   return inflightCloudRead;
+}
+
+async function applyOpsOnCloudWorker(ops) {
+  const resp = await fetch(CLOUD_WORKER_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'apply_ops', ops }),
+    signal: AbortSignal.timeout(4500)
+  });
+  if (!resp.ok) throw new Error(`Cloud Worker apply_ops failed: ${resp.status}`);
+  return resp.json();
 }
 
 function buildCompactCloudPayload(state) {
@@ -202,11 +214,13 @@ function buildCompactCloudPayload(state) {
 }
 
 async function writeCloudState(state) {
-  const { body } = buildCompactCloudPayload(state);
-  const cloudResp = await fetch(CLOUD_FALLBACK_URL, {
-    method: 'PUT',
+  const cloudResp = await fetch(CLOUD_WORKER_URL, {
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body,
+    body: JSON.stringify({
+      action: 'replace_all',
+      points: state.points
+    }),
     signal: AbortSignal.timeout(4000)
   });
   return cloudResp.ok;
@@ -376,55 +390,24 @@ async function handler(req, res) {
         let finalApplied = [];
         let finalSkipped = [];
 
-        // Cross-container collision-safe read -> apply -> write -> verify loop (up to 3 attempts)
-        for (let attempt = 0; attempt < 3; attempt++) {
-          let curState;
-          try {
-            curState = await readCloudState(true);
-          } catch (e) {
-            curState = readLocalFileState() || normalizeCloudState({});
+        // Primary: atomic server-side apply_ops directly on Cloudflare Worker + KV
+        try {
+          const cfRes = await applyOpsOnCloudWorker(ops);
+          if (cfRes && cfRes.success && cfRes.points) {
+            savedSource = 'cloudflare_kv';
+            finalState = normalizeCloudState(cfRes);
+            finalApplied = cfRes.appliedOpIds || [];
+            finalSkipped = cfRes.skippedOpIds || [];
           }
+        } catch (e) {}
 
+        // Fallback to local file state if cloud worker unreachable
+        if (!finalState) {
+          const curState = readLocalFileState() || normalizeCloudState({});
           const result = applyOperations(curState, ops, nowIso);
           finalState = result.state;
           finalApplied = result.appliedOpIds;
           finalSkipped = result.skippedOpIds;
-
-          if (!result.mutated) {
-            savedSource = 'cloud_kv';
-            break;
-          }
-
-          let wroteCloud = false;
-          try {
-            wroteCloud = await writeCloudState(finalState);
-          } catch (e) {}
-
-          if (!wroteCloud) {
-            break;
-          }
-
-          savedSource = 'cloud_kv';
-
-          // Verify our kept opIds survived (guards against simultaneous cross-container PUT on serverless)
-          const { keptOpIds } = buildCompactCloudPayload(finalState);
-          const keptSet = new Set(keptOpIds);
-          const opIdsToVerify = result.appliedOpIds.filter(id => keptSet.has(id));
-          if (opIdsToVerify.length === 0) break;
-
-          try {
-            const verifyState = await readCloudState(true);
-            const verifySet = new Set(verifyState.recentOpIds);
-            const allPresent = opIdsToVerify.every(id => verifySet.has(id));
-            if (allPresent) {
-              finalState = verifyState;
-              break;
-            }
-            // Another serverless container overwrote simultaneously — brief jitter & retry cleanly
-            await new Promise(r => setTimeout(r, 60 + Math.floor(Math.random() * 100)));
-          } catch (e) {
-            break;
-          }
         }
 
         const hasReset = ops.some(o => o && o.type === 'reset_all');

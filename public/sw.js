@@ -3,7 +3,7 @@
  * Caching strategy: Network-First for app shell code (ensuring fresh UI), Cache-First for static offline fallback
  */
 
-const CACHE_NAME = 'ntmk-cache-v23-live-bonus-sync-20261215';
+const CACHE_NAME = 'ntmk-cache-v24-cf-kv-conversion-20261217';
 
 const STATIC_SHELL = [
   '/',
@@ -106,7 +106,7 @@ self.addEventListener('fetch', (event) => {
   if (!url.protocol.startsWith('http')) return;
 
   // Never cache live bonus-points sync endpoints or external cloud KV
-  if (url.pathname.startsWith('/api/bonus-points') || url.hostname === 'api.restful-api.dev') {
+  if (url.pathname.startsWith('/api/bonus-points') || url.hostname === 'api.restful-api.dev' || url.hostname.endsWith('.workers.dev')) {
     return;
   }
 

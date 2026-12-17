@@ -291,4 +291,25 @@ describe('Hidden Bonus Points Site (/diem-cong)', () => {
     });
     assert.ok(body.length <= 680, `Payload must be <= 680 bytes, got ${body.length}`);
   });
+
+  test('convertBonusToGrade matches all 7 conversion thresholds accurately', () => {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const fnMatch = content.match(/function convertBonusToGrade\(bonus\) \{[\s\S]*?\n\}/);
+    assert.ok(fnMatch, 'convertBonusToGrade must exist');
+    const fn = vm.runInNewContext(`(${fnMatch[0]})`);
+    assert.strictEqual(fn(40), 1.5);
+    assert.strictEqual(fn(36), 1.5);
+    assert.strictEqual(fn(35.5), 1.25);
+    assert.strictEqual(fn(25), 1.25);
+    assert.strictEqual(fn(24.5), 1);
+    assert.strictEqual(fn(18), 1);
+    assert.strictEqual(fn(17.5), 0.75);
+    assert.strictEqual(fn(13), 0.75);
+    assert.strictEqual(fn(12.5), 0.5);
+    assert.strictEqual(fn(10), 0.5);
+    assert.strictEqual(fn(9.5), 0.25);
+    assert.strictEqual(fn(5), 0.25);
+    assert.strictEqual(fn(4.5), 0);
+    assert.strictEqual(fn(0), 0);
+  });
 });
