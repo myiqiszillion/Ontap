@@ -339,8 +339,7 @@ app.get('/diem-cong', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'diem-cong.html'));
 });
 
-// Static files (public and data)
-app.use(express.static(path.join(__dirname, 'public')));
+// Protected data route MUST run before express.static('public') so exam sanitization & V2 bank hiding cannot be bypassed
 app.use('/data', (req, res, next) => {
   const match = req.path.match(/^\/([a-z]+(?:10|11|12)?)\.json$/);
   if (!match) return res.status(404).json({ error: 'Not found' });
@@ -357,6 +356,7 @@ app.use('/data', (req, res, next) => {
   }
   next();
 }, express.static(path.join(__dirname, 'data')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Root route
 app.get('/', (req, res) => {
@@ -371,7 +371,7 @@ const serverCrawlerInstance = new AutoCrawlerService();
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`🚀 NTMK Server is running at http://localhost:${PORT}`);
-    if (process.env.AUTO_CRAWL_ENABLED !== 'false') {
+    if (process.env.AUTO_CRAWL_ENABLED === 'true') {
       const intervalMs = Number(process.env.AUTO_CRAWL_INTERVAL_MS) || 24 * 60 * 60 * 1000;
       serverCrawlerInstance.startBackgroundScheduler(intervalMs, {
         runImmediate: process.env.AUTO_CRAWL_ON_STARTUP === 'true'

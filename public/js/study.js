@@ -198,10 +198,10 @@ const Study = {
 
     if (q.type === 'tf-group') {
       container.innerHTML = `
-        <div class="study-card">
+      <div class="study-card">
           <div class="study-badge tf">Đúng/Sai</div>
-          <button class="tts-btn" id="study-tts-btn" onclick="Study.playTTS('${this.escapeHtml(q.passage.replace(/'/g, "\\'"))}', 'study-tts-btn')" title="Đọc văn bản"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-          <div class="study-passage" data-subject="${this.subject || (q.id && q.id.split('_')[0]) || ''}">${this.escapeHtml(q.passage)}</div>
+          <button class="tts-btn" id="study-tts-btn" onclick="Study.playTTS('${this.escapeHtml((q.passage || '').replace(/[\\'\\r\\n]/g, ' '))}', 'study-tts-btn')" title="Đọc văn bản"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+          <div class="study-passage" data-subject="${this.subject || (q.id && q.id.split('_')[0]) || ''}">${this.renderContent(q.passage)}</div>
           ${q.image ? `<div class="question-image"><img src="${q.image.startsWith('http') || q.image.startsWith('/') ? q.image : '/' + q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
           <div class="study-answers">
             ${q.statements.map((s, i) => {
@@ -209,7 +209,7 @@ const Study = {
               return `
               <div class="study-tf-item ${s.correct ? 'correct' : 'wrong'}">
                 <span class="study-tf-letter">${String.fromCharCode(97 + i)})</span>
-                <span class="study-tf-text">${this.escapeHtml(cleanText)}</span>
+                <span class="study-tf-text">${this.renderContent(cleanText)}</span>
                 <span class="study-tf-label ${s.correct ? 'correct' : 'wrong'}">${s.correct ? '<span class="status-icon-check"></span>Đúng' : '<span class="status-icon-cross"></span>Sai'}</span>
               </div>
             `;
@@ -222,12 +222,12 @@ const Study = {
       container.innerHTML = `
         <div class="study-card">
           <div class="study-badge sa">Trả lời ngắn</div>
-          <button class="tts-btn" id="study-tts-btn" onclick="Study.playTTS('${this.escapeHtml(readText.replace(/'/g, "\\'"))}', 'study-tts-btn')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-          <div class="study-question">${this.escapeHtml(q.question)}</div>
+          <button class="tts-btn" id="study-tts-btn" onclick="Study.playTTS('${this.escapeHtml(readText.replace(/[\\'\\r\\n]/g, ' '))}', 'study-tts-btn')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+          <div class="study-question">${this.renderContent(q.question)}</div>
           ${q.image ? `<div class="question-image"><img src="${q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
           <div class="study-answers">
             <div class="study-option correct">
-               <span class="study-option-text">Đáp án: <strong>${this.escapeHtml(q.correctAnswer)}</strong></span>
+               <span class="study-option-text">Đáp án: <strong>${this.renderContent(q.correctAnswer)}</strong></span>
                <span class="study-correct-icon"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
             </div>
           </div>
@@ -239,14 +239,14 @@ const Study = {
       container.innerHTML = `
         <div class="study-card">
           <div class="study-badge mcq">Trắc nghiệm</div>
-          <button class="tts-btn" id="study-tts-btn" onclick="Study.playTTS('${this.escapeHtml(readText.replace(/'/g, "\\'"))}', 'study-tts-btn')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-          <div class="study-question">${this.escapeHtml(q.question)}</div>
+          <button class="tts-btn" id="study-tts-btn" onclick="Study.playTTS('${this.escapeHtml(readText.replace(/[\\'\\r\\n]/g, ' '))}', 'study-tts-btn')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+          <div class="study-question">${this.renderContent(q.question)}</div>
           ${q.image ? `<div class="question-image"><img src="${q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
           <div class="study-answers">
             ${q.options.map((opt, i) => `
               <div class="study-option ${i === q.correctAnswer ? 'correct' : ''}">
                 <span class="study-option-letter">${letters[i]}</span>
-                <span class="study-option-text">${this.escapeHtml(opt)}</span>
+                <span class="study-option-text">${this.renderContent(opt)}</span>
                 ${i === q.correctAnswer ? '<span class="study-correct-icon"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>' : ''}
               </div>
             `).join('')}
@@ -331,13 +331,13 @@ const Study = {
           <div class="fc-front">
             <div class="fc-type tf">Đúng/Sai</div>
             <button class="tts-btn" id="fc-tts-btn" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(q.passage.replace(/'/g, "\\'"))}', 'fc-tts-btn')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-            <div class="fc-question">${this.escapeHtml(q.passage)}</div>
+            <div class="fc-question">${this.renderContent(q.passage)}</div>
             ${q.image ? `<div class="question-image"><img src="${q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
             <div class="fc-statements">
               ${q.statements.map((s, i) => {
                 const cleanText = (s.question || '').replace(/^[a-dA-D][\)\.\:\-]\s*/, '');
                 return `
-                <div class="fc-stmt">${String.fromCharCode(97 + i)}) ${this.escapeHtml(cleanText)}</div>
+                <div class="fc-stmt">${String.fromCharCode(97 + i)}) ${this.renderContent(cleanText)}</div>
               `;
               }).join('')}
             </div>
@@ -360,13 +360,13 @@ const Study = {
           <div class="fc-front">
             <div class="fc-type sa">Trả lời ngắn</div>
             <button class="tts-btn" id="fc-tts-btn" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(q.question.replace(/'/g, "\\'"))}', 'fc-tts-btn')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-            <div class="fc-question">${this.escapeHtml(q.question)}</div>
-            <div class="fc-hint"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6z"/></svg> Nhấn để xem đáp án</div>
+            <div class="fc-question">${this.renderContent(q.question)}</div>
+            <div class="fc-hint"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6z"/></svg> Nhấn hoặc phím Space để xem đáp án</div>
           </div>
           <div class="fc-back">
             <div class="fc-type sa">Đáp án</div>
-            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(q.correctAnswer.replace(/'/g, "\\'"))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-            <div class="fc-correct-answer">${this.escapeHtml(q.correctAnswer)}</div>
+            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(String(q.correctAnswer || '').replace(/[\\'\\r\\n]/g, ' '))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+            <div class="fc-correct-answer">${this.renderContent(q.correctAnswer)}</div>
           </div>
         </div>
       `;
@@ -377,19 +377,19 @@ const Study = {
           <div class="fc-front">
             <div class="fc-type mcq">Trắc nghiệm</div>
             <button class="tts-btn" id="fc-tts-btn" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(q.question.replace(/'/g, "\\'"))}', 'fc-tts-btn')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-            <div class="fc-question">${this.escapeHtml(q.question)}</div>
+            <div class="fc-question">${this.renderContent(q.question)}</div>
             ${q.image ? `<div class="question-image"><img src="${q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
             <div class="fc-options-preview">
               ${q.options.map((opt, i) => `
-                <div class="fc-opt-preview">${letters[i]}. ${this.escapeHtml(opt)}</div>
+                <div class="fc-opt-preview">${letters[i]}. ${this.renderContent(opt)}</div>
               `).join('')}
             </div>
-            <div class="fc-hint"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8"/><path d="M9 19.8V15m0 0H4.2m4.8 0L3 21"/><path d="M15 4.2V9m0 0h4.8M15 9l6-6"/><path d="M9 4.2V9m0 0H4.2M9 9 3 3"/></svg> Nhấn để lật thẻ</div>
+            <div class="fc-hint"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8"/><path d="M9 19.8V15m0 0H4.2m4.8 0L3 21"/><path d="M15 4.2V9m0 0h4.8M15 9l6-6"/><path d="M9 4.2V9m0 0H4.2M9 9 3 3"/></svg> Nhấn hoặc phím Space để lật thẻ</div>
           </div>
           <div class="fc-back">
             <div class="fc-type mcq">Đáp án</div>
-            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(q.options[q.correctAnswer].replace(/'/g, "\\'"))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-            <div class="fc-correct-answer">${letters[q.correctAnswer]}. ${this.escapeHtml(q.options[q.correctAnswer])}</div>
+            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(String(q.options[q.correctAnswer] || '').replace(/[\\'\\r\\n]/g, ' '))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+            <div class="fc-correct-answer">${letters[q.correctAnswer]}. ${this.renderContent(q.options[q.correctAnswer])}</div>
           </div>
         </div>
       `;
@@ -460,7 +460,7 @@ const Study = {
       container.innerHTML = `
         <div class="practice-card">
           <div class="study-badge tf">Đúng/Sai</div>
-          <div class="study-passage" data-subject="${this.subject || (q.id && q.id.split('_')[0]) || ''}">${this.escapeHtml(q.passage)}</div>
+          <div class="study-passage" data-subject="${this.subject || (q.id && q.id.split('_')[0]) || ''}">${this.renderContent(q.passage)}</div>
           ${q.image ? `<div class="question-image"><img src="${q.image.startsWith('http') || q.image.startsWith('/') ? q.image : '/' + q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
           <div class="practice-statements">
             ${q.statements.map((s, i) => {
@@ -468,7 +468,7 @@ const Study = {
               return `
                 <div class="practice-tf-stmt" id="practice-tf-stmt-${i}">
                   <span class="study-tf-letter">${String.fromCharCode(97 + i)})</span>
-                  <span class="study-tf-text">${this.escapeHtml(cleanText)}</span>
+                  <span class="study-tf-text">${this.renderContent(cleanText)}</span>
                   <div class="practice-tf-btns" id="practice-tf-btns-${i}">
                       <button class="tf-btn" onclick="Study.practiceSelectTF(${i}, true)">Đúng</button>
                       <button class="tf-btn" onclick="Study.practiceSelectTF(${i}, false)">Sai</button>
@@ -485,7 +485,7 @@ const Study = {
       container.innerHTML = `
         <div class="practice-card">
           <div class="study-badge sa">Trả lời ngắn</div>
-          <div class="study-question">${this.escapeHtml(q.question)}</div>
+          <div class="study-question">${this.renderContent(q.question)}</div>
           <div class="practice-sa-container" id="practice-sa-container">
               <div class="sa-input-wrapper">
                 <input type="text" id="practice-sa-input" class="sa-input" placeholder="Nhập câu trả lời..." onkeypress="if(event.key==='Enter') Study.practiceSubmitSA()">
@@ -508,13 +508,13 @@ const Study = {
       container.innerHTML = `
         <div class="practice-card">
           <div class="study-badge mcq">Trắc nghiệm</div>
-          <div class="study-question">${this.escapeHtml(q.question)}</div>
+          <div class="study-question">${this.renderContent(q.question)}</div>
           ${q.image ? `<div class="question-image"><img src="${q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
           <div class="practice-options" id="practice-options">
             ${opts.map((opt, i) => `
                 <div class="practice-option clickable" id="practice-opt-${i}" onclick="Study.practiceSelectMCQ(${i})">
                   <span class="study-option-letter">${letters[i]}</span>
-                  <span class="study-option-text">${this.escapeHtml(opt)}</span>
+                  <span class="study-option-text">${this.renderContent(opt)}</span>
                 </div>
               `).join('')}
           </div>
@@ -943,6 +943,56 @@ const WrongTracker = {
 if (typeof window !== 'undefined') {
   window.Study = Study;
   window.WrongTracker = WrongTracker;
+
+  if (typeof document !== 'undefined' && !window.__ntmkStudyKeysBound) {
+    window.__ntmkStudyKeysBound = true;
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
+        return;
+      }
+      const fcScreen = document.getElementById('screen-flashcard');
+      if (fcScreen && fcScreen.classList.contains('active')) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          Study.flipCard();
+        } else if (e.key === '1') {
+          Study.markUnknown();
+        } else if (e.key === '2') {
+          Study.markKnown();
+        }
+        return;
+      }
+      const studyScreen = document.getElementById('screen-study');
+      if (studyScreen && studyScreen.classList.contains('active')) {
+        if (e.key === 'ArrowRight') {
+          const nextBtn = document.getElementById('study-next');
+          if (nextBtn && !nextBtn.disabled) nextBtn.click();
+        } else if (e.key === 'ArrowLeft') {
+          const prevBtn = document.getElementById('study-prev');
+          if (prevBtn && !prevBtn.disabled) prevBtn.click();
+        }
+        return;
+      }
+      const practiceScreen = document.getElementById('screen-practice');
+      if (practiceScreen && practiceScreen.classList.contains('active')) {
+        const nextBtn = document.getElementById('practice-next-btn');
+        if (nextBtn && !nextBtn.classList.contains('hidden') && (e.key === 'Enter' || e.code === 'Space')) {
+          e.preventDefault();
+          Study.practiceNext();
+          return;
+        }
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+        const idx = keyMap[String(e.key || '').toLowerCase()];
+        if (idx !== undefined) {
+          const optEl = document.getElementById(`practice-opt-${idx}`);
+          if (optEl && optEl.classList.contains('clickable')) {
+            Study.practiceSelectMCQ(idx);
+          }
+        }
+      }
+    });
+  }
 }
 
 if (typeof module !== 'undefined' && module.exports) {

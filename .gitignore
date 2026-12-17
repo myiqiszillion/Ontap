@@ -6,8 +6,11 @@ node_modules/
 *.log
 
 .ntmk/
+.claude/
 data/question-bank-v2.json*
+public/data/question-bank-v2.json*
 data/_test_bank*
 data/bonus-points.json*
+public/data/bonus-points.json*
 
 scratch/

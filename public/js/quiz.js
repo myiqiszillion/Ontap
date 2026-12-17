@@ -27,7 +27,9 @@ const Quiz = {
    * Initialize quiz
    */
   init(data) {
-    this.sessionId = crypto.randomUUID();
+    this.sessionId = data.serverSessionId || crypto.randomUUID();
+    this.serverSessionId = data.serverSessionId || null;
+    this.serverSessionToken = data.serverSessionToken || null;
     this.subject = data.subject;
     if (typeof document !== 'undefined' && document.body && this.subject) {
       document.body.dataset.subject = this.subject;
@@ -604,6 +606,59 @@ const Quiz = {
     // Set lock
     this.isSubmitting = true;
 
+    if (this.serverSessionId && this.serverSessionToken && typeof fetch === 'function') {
+      const userAnswers = {};
+      this.questions.forEach((q, idx) => {
+        const ans = this.answers[idx];
+        if (ans === undefined || ans === null) return;
+        const key = q.id || String(idx);
+        const isGroup = q.type === 'tf-group' || q.format === 'true_false_group';
+        const isShortAnswer = q.type === 'shortanswer' || q.format === 'short_answer';
+        if (isGroup && typeof ans === 'object') {
+          const cleanGroup = {};
+          Object.keys(ans).forEach(k => {
+            if (typeof ans[k] === 'boolean') cleanGroup[k] = ans[k];
+          });
+          if (Object.keys(cleanGroup).length > 0) userAnswers[key] = cleanGroup;
+        } else if (isShortAnswer) {
+          const strVal = String(ans).trim();
+          if (strVal) userAnswers[key] = strVal;
+        } else if (Number.isInteger(Number(ans))) {
+          userAnswers[key] = Number(ans);
+        }
+      });
+
+      fetch('/api/v2/exam/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: this.serverSessionId,
+          token: this.serverSessionToken,
+          userAnswers
+        })
+      })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error('Submit failed'))))
+        .then(resData => {
+          this.isSubmitted = true;
+          this.isSubmitting = false;
+          this.clearSession();
+          if (window.SoundFX) SoundFX.playVictory();
+          if (typeof app !== 'undefined' && app.showResults) {
+            app.showResults(
+              Number(resData.rawScore || 0),
+              Number(resData.maxScore || 10),
+              this.sessionId,
+              null
+            );
+          }
+        })
+        .catch(() => {
+          this.isSubmitting = false;
+          alert('Khong the cham diem de thi tu sinh luc nay. Vui long thu lai!');
+        });
+      return;
+    }
+
     // Use Subject Scoring Engine if available, or robust built-in MOET scoring
     let earnedPoints = 0;
     let totalPoints = 0;
@@ -641,13 +696,18 @@ const Quiz = {
         breakdown.p2.earned += partial;
         if (correctCount === statements.length) breakdown.p2.correctFull++;
 
-        if (correctCount < statements.length && window.MistakeStore) {
-          MistakeStore.recordMistake({
-            subjectId: this.subject,
-            lessonName: q.lessonTitle || 'Bài thi trắc nghiệm',
-            question: q,
-            userAnswer: ga
-          });
+        if (correctCount < statements.length) {
+          if (window.MistakeStore) {
+            MistakeStore.recordMistake({
+              subjectId: this.subject,
+              lessonName: q.lessonTitle || 'Bài thi trắc nghiệm',
+              question: q,
+              userAnswer: ga
+            });
+          }
+          if (window.WrongTracker && this.subject) {
+            WrongTracker.addWrong(this.subject, q);
+          }
         }
 
       } else if (isShortAnswer) {
@@ -662,13 +722,18 @@ const Quiz = {
           earnedPoints += 1.0;
           breakdown.p3.earned += 1.0;
           breakdown.p3.correct++;
-        } else if (window.MistakeStore) {
-          MistakeStore.recordMistake({
-            subjectId: this.subject,
-            lessonName: q.lessonTitle || 'Bài thi trắc nghiệm',
-            question: q,
-            userAnswer: this.answers[i]
-          });
+        } else {
+          if (window.MistakeStore) {
+            MistakeStore.recordMistake({
+              subjectId: this.subject,
+              lessonName: q.lessonTitle || 'Bài thi trắc nghiệm',
+              question: q,
+              userAnswer: this.answers[i]
+            });
+          }
+          if (window.WrongTracker && this.subject) {
+            WrongTracker.addWrong(this.subject, q);
+          }
         }
 
       } else {
@@ -686,13 +751,18 @@ const Quiz = {
           earnedPoints += 1.0;
           breakdown.p1.earned += 1.0;
           breakdown.p1.correct++;
-        } else if (window.MistakeStore) {
-          MistakeStore.recordMistake({
-            subjectId: this.subject,
-            lessonName: q.lessonTitle || 'Bài thi trắc nghiệm',
-            question: q,
-            userAnswer: this.answers[i]
-          });
+        } else {
+          if (window.MistakeStore) {
+            MistakeStore.recordMistake({
+              subjectId: this.subject,
+              lessonName: q.lessonTitle || 'Bài thi trắc nghiệm',
+              question: q,
+              userAnswer: this.answers[i]
+            });
+          }
+          if (window.WrongTracker && this.subject) {
+            WrongTracker.addWrong(this.subject, q);
+          }
         }
       }
     });

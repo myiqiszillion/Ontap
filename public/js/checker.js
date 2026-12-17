@@ -70,17 +70,29 @@ const Checker = {
 
     let mcqs = [];
     let tfs = [];
+    let sas = [];
     let qCounter = 1;
     let tfCounter = 1;
+    let saCounter = 1;
 
-    targetLessons.forEach((l, lIdx) => {
+    targetLessons.forEach((l) => {
       (l.questions || []).forEach(q => {
-        mcqs.push({
-          ...q,
-          globalNum: qCounter++,
-          lessonName: l.name,
-          correctLetter: ['A', 'B', 'C', 'D'][q.correct !== undefined ? q.correct : q.correctAnswer] || 'A'
-        });
+        const isSa = q.type === 'shortanswer' || q.type === 'short_answer' || q.type === 'sa' || q.format === 'short_answer';
+        if (isSa) {
+          sas.push({
+            ...q,
+            globalNum: saCounter++,
+            lessonName: l.name,
+            answerText: String(q.correctAnswer !== undefined ? q.correctAnswer : (q.correct !== undefined ? q.correct : ''))
+          });
+        } else {
+          mcqs.push({
+            ...q,
+            globalNum: qCounter++,
+            lessonName: l.name,
+            correctLetter: ['A', 'B', 'C', 'D'][q.correct !== undefined ? q.correct : q.correctAnswer] || 'A'
+          });
+        }
       });
 
       (l.questionGroups || []).forEach(g => {
@@ -92,7 +104,7 @@ const Checker = {
       });
     });
 
-    return { mcqs, tfs };
+    return { mcqs, tfs, sas };
   },
 
   render() {
@@ -552,18 +564,18 @@ const Checker = {
             <h4>Chi tiết Câu ${q.globalNum} (Trắc nghiệm) — ${q.lessonName}</h4>
             <button class="close-box-btn" onclick="document.getElementById('checker-detail-container').style.display='none'">${typeof Icons !== 'undefined' ? Icons.get('x', { size: 14 }) : 'Đóng'}</button>
           </div>
-          <p class="detail-q-prompt"><strong>Câu hỏi:</strong> ${this.escapeHtml(q.question)}</p>
+          <p class="detail-q-prompt"><strong>Câu hỏi:</strong> ${this.renderMathOrText(q.question)}</p>
           <div class="detail-options-list">
             ${(q.options || []).map((opt, i) => `
               <div class="detail-opt-item ${i === correctIdx ? 'is-correct' : ''}">
                 <span class="detail-opt-letter">${letters[i]}</span>
-                <span>${this.escapeHtml(opt)}</span>
+                <span>${this.renderMathOrText(opt)}</span>
                 ${i === correctIdx ? '<strong>(Đáp án đúng)</strong>' : ''}
               </div>
             `).join('')}
           </div>
           <div class="detail-exp-box">
-            <strong><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> Giải thích:</strong> ${this.escapeHtml(q.explanation || `Đáp án đúng là ${letters[correctIdx]}.`)}
+            <strong><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> Giải thích:</strong> ${this.renderMathOrText(q.explanation || `Đáp án đúng là ${letters[correctIdx]}.`)}
           </div>
         </div>
       `;
@@ -580,13 +592,13 @@ const Checker = {
             <button class="close-box-btn" onclick="document.getElementById('checker-detail-container').style.display='none'">${typeof Icons !== 'undefined' ? Icons.get('x', { size: 14 }) : 'Đóng'}</button>
           </div>
           <div class="detail-passage">
-            <strong>Tư liệu lịch sử:</strong>
-            <p>${this.escapeHtml(g.passage)}</p>
+            <strong>Tư liệu / Đề bài:</strong>
+            <p>${this.renderMathOrText(g.passage)}</p>
           </div>
           <div class="detail-stmts-list">
             ${(g.statements || []).map((s, si) => `
               <div class="detail-stmt-item ${s.correct ? 'is-true' : 'is-false'}">
-                <span><strong>${String.fromCharCode(97 + si)})</strong> ${this.escapeHtml(s.question)}</span>
+                <span><strong>${String.fromCharCode(97 + si)})</strong> ${this.renderMathOrText(s.question)}</span>
                 <span class="badge ${s.correct ? 'badge-success' : 'badge-danger'}">${s.correct ? 'ĐÚNG' : 'SAI'}</span>
               </div>
             `).join('')}

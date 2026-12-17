@@ -595,36 +595,69 @@ Phần III:
     const tfGroups = questions.filter(q => q.format === 'true_false_group' || q.format === 'true_false' || q.type === 'tf');
     const saQuestions = questions.filter(q => q.format === 'short_answer' || q.type === 'short_answer');
 
+    const existingIds = new Set();
+    for (const l of dataObj.lessons) {
+      for (const q of (l.questions || [])) {
+        if (q && q.id) existingIds.add(String(q.id));
+      }
+      for (const g of (l.questionGroups || [])) {
+        if (g && g.id) existingIds.add(String(g.id));
+      }
+    }
+
     const formattedQuestions = [
-      ...mcqs.map((q, idx) => ({
-        id: q.id || `${newLessonId}_q${idx + 1}`,
-        question: q.prompt || q.question,
-        options: q.mcqPayload?.options || q.options || [],
-        correct: q.mcqPayload?.correctOptionIndex ?? (typeof q.correct === 'number' ? q.correct : 0),
-        explanation: q.explanation || ''
-      })),
-      ...saQuestions.map((q, idx) => ({
-        id: q.id || `${newLessonId}_sa${idx + 1}`,
-        question: q.prompt || q.question,
-        options: [],
-        correctAnswer: q.shortAnswerPayload?.correctAnswers?.[0] || q.correctAnswer || '',
-        explanation: q.explanation || ''
-      }))
+      ...mcqs.map((q, idx) => {
+        const rawId = q.id || `${newLessonId}_q${idx + 1}`;
+        const uniqueId = existingIds.has(String(rawId)) ? `${newLessonId}_${rawId}` : rawId;
+        existingIds.add(String(uniqueId));
+        return {
+          id: uniqueId,
+          type: 'mcq',
+          question: q.prompt || q.question,
+          options: q.mcqPayload?.options || q.options || [],
+          correct: q.mcqPayload?.correctOptionIndex ?? (typeof q.correct === 'number' ? q.correct : 0),
+          explanation: q.explanation || 'Đáp án được đối chiếu từ bảng đáp án đề thi gốc.'
+        };
+      }),
+      ...saQuestions.map((q, idx) => {
+        const rawId = q.id || `${newLessonId}_sa${idx + 1}`;
+        const uniqueId = existingIds.has(String(rawId)) ? `${newLessonId}_${rawId}` : rawId;
+        existingIds.add(String(uniqueId));
+        return {
+          id: uniqueId,
+          type: 'shortanswer',
+          question: q.prompt || q.question,
+          options: [],
+          correctAnswer: q.shortAnswerPayload?.correctAnswers?.[0] || q.correctAnswer || '',
+          explanation: q.explanation || 'Đáp án trả lời ngắn theo biểu điểm chuẩn.'
+        };
+      })
     ];
 
-    const formattedTfGroups = tfGroups.map((g, idx) => ({
-      id: g.id || `${newLessonId}_tf${idx + 1}`,
-      passage: g.tfPayload?.passage || g.prompt || g.passage || '',
-      statements: (g.tfPayload?.statements || g.statements || []).map((s, sIdx) => ({
-        id: s.id || `stmt_${String.fromCharCode(97 + sIdx)}`,
-        statement: s.statement || s.text,
-        correct: s.correct === true
-      })),
-      explanation: g.explanation || ''
-    }));
+    const formattedTfGroups = tfGroups.map((g, idx) => {
+      const rawId = g.id || `${newLessonId}_tf${idx + 1}`;
+      const uniqueId = existingIds.has(String(rawId)) ? `${newLessonId}_${rawId}` : rawId;
+      existingIds.add(String(uniqueId));
+      return {
+        id: uniqueId,
+        passage: g.tfPayload?.passage || g.prompt || g.passage || '',
+        statements: (g.tfPayload?.statements || g.statements || []).map((s, sIdx) => {
+          const stmtText = s.statement || s.question || s.text || '';
+          return {
+            id: s.id || `stmt_${String.fromCharCode(97 + sIdx)}`,
+            question: stmtText,
+            statement: stmtText,
+            correct: s.correct === true
+          };
+        }),
+        explanation: g.explanation || ''
+      };
+    });
 
     dataObj.lessons.push({
-      id: newLessonId,
+      id: dataObj.lessons.length + 1,
+      code: newLessonId,
+      name: title,
       title,
       questions: formattedQuestions,
       questionGroups: formattedTfGroups

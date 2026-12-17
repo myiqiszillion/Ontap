@@ -410,14 +410,18 @@ const CustomExam = {
 
       let poolMcq = [...(quizData.mcqQuestions || [])];
       let poolTf = [...(quizData.tfGroups || [])];
+      let poolSa = [...(quizData.saQuestions || [])];
 
       if (this.settings.shuffleQuestions) {
         poolMcq = this.shuffleArray(poolMcq);
         poolTf = this.shuffleArray(poolTf);
+        poolSa = this.shuffleArray(poolSa);
       }
 
       const selectedMcq = poolMcq.slice(0, this.settings.mcqCount);
       const selectedTf = poolTf.slice(0, this.settings.tfCount);
+      const saTarget = Number(this.settings.saCount || 0);
+      const selectedSa = saTarget > 0 ? poolSa.slice(0, saTarget) : [];
 
       if (this.settings.shuffleOptions) {
         selectedMcq.forEach(q => {
@@ -431,13 +435,14 @@ const CustomExam = {
         });
       }
 
-      const finalQuestions = [...selectedMcq, ...selectedTf];
+      const finalQuestions = [...selectedMcq, ...selectedTf, ...selectedSa];
       return {
         subjectId: this.currentSubject,
         durationMinutes: this.settings.durationMinutes,
         questions: finalQuestions,
         mcqCount: selectedMcq.length,
-        tfCount: selectedTf.length
+        tfCount: selectedTf.length,
+        saCount: selectedSa.length
       };
     } catch (e) {
       console.error('Lỗi khi tạo payload đề thi:', e);
@@ -449,13 +454,7 @@ const CustomExam = {
   async generateAndStart() {
     const payload = await this.buildExamPayload();
     if (!payload) return;
-
-    app.currentSubject = payload.subjectId;
-    app.currentQuestions = payload.questions;
-    app.examMode = 'custom';
-    app.customExamDuration = payload.durationMinutes * 60;
-
-    app.navigateTo('quiz');
+    app.startCustomExam(payload);
   },
 
   async generateAndPrint() {

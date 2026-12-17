@@ -62,8 +62,12 @@ const DataLoader = {
         lesson.questions.forEach(q => {
           const type = q.type || 'mcq';
           const processedQ = {
+            id: q.id || undefined,
             type,
             question: q.question,
+            explanation: q.explanation || '',
+            ...(q.solution ? { solution: q.solution } : {}),
+            ...(q.pedagogicalSolution ? { pedagogicalSolution: q.pedagogicalSolution } : {}),
             image: q.image || null,
             lessonTitle: lesson.name
           };
@@ -71,10 +75,10 @@ const DataLoader = {
           if (type === 'mcq') {
             processedQ.options = q.options;
             processedQ.correctAnswer = q.correct !== undefined ? q.correct : q.correctAnswer;
+            processedQ.correct = processedQ.correctAnswer;
             mcqQuestions.push(processedQ);
           } else if (type === 'shortanswer' || type === 'short_answer' || type === 'sa') {
             processedQ.type = 'shortanswer';
-            processedQ.explanation = q.explanation || '';
             processedQ.correctAnswer = q.correct !== undefined ? q.correct : q.correctAnswer;
             saQuestions.push(processedQ);
           }
@@ -85,10 +89,12 @@ const DataLoader = {
       if (lesson.questionGroups) {
         lesson.questionGroups.forEach(group => {
           tfGroups.push({
+            id: group.id || undefined,
             type: 'tf-group',
             passage: group.passage || '',
+            explanation: group.explanation || '',
             statements: (group.statements || []).map(s => ({
-              question: s.question,
+              question: s.question || s.statement || '',
               correct: s.correct === true
             })),
             image: group.image || null,
@@ -99,10 +105,15 @@ const DataLoader = {
     });
 
     let questions = [];
-    const shouldShuffle = examMode === 'exam';
+    const shouldShuffleQuestions = examMode === 'exam';
+    const shouldShuffleOptions = examMode === 'exam' || examMode === 'practice';
 
-    if (shouldShuffle) {
-      mcqQuestions = this.shuffle(mcqQuestions.map(q => this._shuffleMcqOptions(q)));
+    if (shouldShuffleOptions) {
+      mcqQuestions = mcqQuestions.map(q => this._shuffleMcqOptions(q));
+    }
+
+    if (shouldShuffleQuestions) {
+      mcqQuestions = this.shuffle(mcqQuestions);
       tfGroups = this.shuffle(tfGroups);
       saQuestions = this.shuffle(saQuestions);
     }
@@ -117,6 +128,9 @@ const DataLoader = {
     return {
       subject: subjectId,
       questions,
+      mcqQuestions,
+      tfGroups,
+      saQuestions,
       totalQuestions: questions.length,
       examMode
     };

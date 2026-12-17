@@ -563,11 +563,47 @@ const app = {
 
   startCustomExam(config) {
     if (!config || !config.questions || config.questions.length === 0) return;
+    const durationMinutes = Number(config.durationMinutes) > 0 ? Number(config.durationMinutes) : 15;
     this.currentSubject = config.subjectId || 'mixed';
     this.currentQuestions = config.questions;
     this.examMode = 'custom';
-    this.customExamDuration = (config.durationMinutes || 15) * 60;
+    this.customExamDuration = durationMinutes * 60;
     this.navigateTo('quiz');
+
+    const quizSubEl = document.getElementById('quiz-subject');
+    if (quizSubEl) {
+      const subObj = this.subjects && this.subjects.find(s => s.id === this.currentSubject);
+      quizSubEl.textContent = config.title || (subObj ? `${subObj.name} (Đề Tùy Chỉnh)` : 'Đề Luyện Tùy Chỉnh');
+    }
+
+    if (typeof Timer !== 'undefined') {
+      Timer.stop();
+      Timer.clearState();
+    }
+    if (typeof Quiz !== 'undefined') {
+      Quiz.untimed = durationMinutes <= 0;
+      Quiz.init({
+        subject: this.currentSubject,
+        questions: config.questions
+      });
+    }
+    if (typeof Timer !== 'undefined' && durationMinutes > 0) {
+      Timer.init(durationMinutes, (display, remaining) => {
+        const timerEl = document.getElementById('active-timer');
+        const timerDisplay = document.getElementById('active-timer-display');
+        if (timerDisplay) {
+          timerDisplay.textContent = display;
+        } else if (timerEl) {
+          timerEl.textContent = display;
+        }
+        if (timerEl) {
+          timerEl.classList.toggle('warning', remaining < 300);
+          timerEl.classList.toggle('danger', remaining < 60);
+        }
+      }, () => {
+        if (typeof Quiz !== 'undefined') Quiz.submit(true);
+      });
+    }
   },
 
   async startProceduralExam(subjectId = 'toan11') {
@@ -585,45 +621,53 @@ const app = {
         throw new Error('Khong co cau hoi');
       }
 
+      const durationMinutes = Number(examData.durationMinutes) > 0 ? Number(examData.durationMinutes) : 50;
       this.currentSubject = subObj.id;
       this.currentQuestions = examData.questions;
       this.examMode = 'procedural';
-      this.quizDuration = (examData.durationMinutes || 50) * 60;
+      this.quizDuration = durationMinutes * 60;
 
       const quizQuestions = examData.questions.map((q, idx) => {
-        if (q.format === 'true_false_group' || q.statements) {
+        const tfStmts = (q.tfPayload && q.tfPayload.statements) || q.statements;
+        if (q.format === 'true_false_group' || Array.isArray(tfStmts)) {
           return {
             id: q.id || `proc_tf_${idx}`,
             type: 'tf-group',
             format: 'true_false_group',
-            passage: q.prompt || q.passage || '',
-            statements: (q.statements || []).map(s => ({
+            passage: (q.tfPayload && q.tfPayload.passage) || q.prompt || q.passage || '',
+            statements: (tfStmts || []).map(s => ({
               id: s.id,
-              text: s.statement || s.text || '',
+              question: s.statement || s.question || s.text || '',
+              statement: s.statement || s.question || s.text || '',
               correct: s.isCorrect !== undefined ? s.isCorrect : (s.correctAnswer === true || s.correct === true)
             })),
             explanation: q.explanation || ''
           };
-        } else if (q.format === 'short_answer' || q.tolerance !== undefined) {
+        } else if (q.format === 'short_answer' || q.shortAnswerPayload || q.tolerance !== undefined) {
+          const saPayload = q.shortAnswerPayload || {};
           return {
             id: q.id || `proc_sa_${idx}`,
             type: 'shortanswer',
             format: 'short_answer',
-            question: q.prompt || '',
-            correctAnswer: q.correctAnswer || q.answer || '',
-            tolerance: q.tolerance || 0,
-            unit: q.unit || '',
+            question: q.prompt || q.question || '',
+            correctAnswer: (Array.isArray(saPayload.correctAnswers) ? saPayload.correctAnswers[0] : saPayload.correctAnswer) || q.correctAnswer || q.answer || '',
+            tolerance: saPayload.tolerance ?? q.tolerance ?? 0,
+            unit: saPayload.unit || q.unit || '',
             explanation: q.explanation || ''
           };
         } else {
+          const mcqOpts = (q.mcqPayload && q.mcqPayload.options) || q.options || [];
+          const mcqCorr = q.mcqPayload && q.mcqPayload.correctOptionIndex !== undefined
+            ? q.mcqPayload.correctOptionIndex
+            : (q.correctAnswer !== undefined ? q.correctAnswer : q.correct);
           return {
             id: q.id || `proc_mcq_${idx}`,
             type: 'multiple_choice',
             format: 'multiple_choice',
-            question: q.prompt || '',
-            options: q.options || [],
-            correct: q.correctAnswer !== undefined ? q.correctAnswer : q.correct,
-            correctAnswer: q.correctAnswer !== undefined ? q.correctAnswer : q.correct,
+            question: q.prompt || q.question || '',
+            options: mcqOpts,
+            correct: mcqCorr,
+            correctAnswer: mcqCorr,
             explanation: q.explanation || ''
           };
         }
@@ -631,32 +675,33 @@ const app = {
 
       this.navigateTo('quiz');
       const quizSubEl = document.getElementById('quiz-subject');
-      if (quizSubEl) quizSubEl.textContent = `${subObj.name} (De Tu Sinh QD 764)`;
+      if (quizSubEl) quizSubEl.textContent = `${subObj.name} (Đề Tự Sinh QĐ 764)`;
 
       Timer.stop(); Timer.clearState();
       Quiz.untimed = false;
       Quiz.init({
         subject: subObj.id,
         questions: quizQuestions,
-        examBlueprint: examData.blueprint || null
+        examBlueprint: examData.blueprint || null,
+        serverSessionId: examData.sessionId || null,
+        serverSessionToken: examData.token || null
       });
 
-      if (this.quizDuration > 0) {
-        Timer.init(this.quizDuration, (display, remaining) => {
+      if (durationMinutes > 0) {
+        Timer.init(durationMinutes, (display, remaining) => {
           const timerEl = document.getElementById('active-timer');
           const timerDisplay = document.getElementById('active-timer-display');
-          if (timerEl) {
+          if (timerDisplay) {
+            timerDisplay.textContent = display;
+          } else if (timerEl) {
             timerEl.textContent = display;
+          }
+          if (timerEl) {
             timerEl.classList.toggle('warning', remaining < 300);
             timerEl.classList.toggle('danger', remaining < 60);
           }
-          if (timerDisplay) {
-            timerDisplay.textContent = display;
-            timerDisplay.classList.toggle('warning', remaining < 300);
-            timerDisplay.classList.toggle('danger', remaining < 60);
-          }
         }, () => {
-          Quiz.submit();
+          Quiz.submit(true);
         });
       }
     } catch (err) {
