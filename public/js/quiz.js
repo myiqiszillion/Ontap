@@ -40,6 +40,7 @@ const Quiz = {
     this.isSubmitting = false;
     this.isSubmitted = false;
     this.flaggedQuestions = new Set();
+    this.lastMistakeQuestions = [];
 
     this.saveSession();
     this.render();
@@ -605,6 +606,7 @@ const Quiz = {
 
     // Set lock
     this.isSubmitting = true;
+    this.lastMistakeQuestions = [];
 
     if (this.serverSessionId && this.serverSessionToken && typeof fetch === 'function') {
       const userAnswers = {};
@@ -697,6 +699,7 @@ const Quiz = {
         if (correctCount === statements.length) breakdown.p2.correctFull++;
 
         if (correctCount < statements.length) {
+          this.lastMistakeQuestions.push(q);
           if (window.MistakeStore) {
             MistakeStore.recordMistake({
               subjectId: this.subject,
@@ -723,6 +726,7 @@ const Quiz = {
           breakdown.p3.earned += 1.0;
           breakdown.p3.correct++;
         } else {
+          this.lastMistakeQuestions.push(q);
           if (window.MistakeStore) {
             MistakeStore.recordMistake({
               subjectId: this.subject,
@@ -752,6 +756,7 @@ const Quiz = {
           breakdown.p1.earned += 1.0;
           breakdown.p1.correct++;
         } else {
+          this.lastMistakeQuestions.push(q);
           if (window.MistakeStore) {
             MistakeStore.recordMistake({
               subjectId: this.subject,

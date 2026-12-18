@@ -29,12 +29,12 @@
           "type": "mcq",
           "question": "Theo nguyên lí Le Chatelier, khi tăng nhiệt độ của hệ cân bằng, cân bằng chuyển dịch theo chiều:",
           "options": [
-            "Phản ứng thu nhiệt",
+            "Tạo thêm chất xúc tác",
             "Phản ứng tỏa nhiệt",
             "Làm tăng áp suất",
-            "Tạo thêm chất xúc tác"
+            "Phản ứng thu nhiệt"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Tăng nhiệt độ làm cân bằng dịch chuyển theo chiều thu nhiệt. Chọn A."
         },
         {
@@ -42,12 +42,12 @@
           "type": "mcq",
           "question": "Cho cân bằng: $N_2(g) + 3H_2(g) \\rightleftharpoons 2NH_3(g)$ có $\\Delta H < 0$. Yếu tố nào làm cân bằng chuyển dịch sang chiều thuận?",
           "options": [
-            "Tăng áp suất của hệ",
-            "Tăng nhiệt độ của hệ",
             "Giảm nồng độ khí $N_2$",
+            "Tăng nhiệt độ của hệ",
+            "Tăng áp suất của hệ",
             "Thêm chất xúc tác"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Tăng áp suất dịch chuyển về phía ít mol khí hơn (chiều thuận). Chọn A."
         },
         {
@@ -55,12 +55,12 @@
           "type": "mcq",
           "question": "Hằng số cân bằng $K_C$ của phản ứng chỉ phụ thuộc vào:",
           "options": [
-            "Bản chất của phản ứng và nhiệt độ",
             "Áp suất của hệ",
+            "Bản chất của phản ứng và nhiệt độ",
             "Nồng độ ban đầu của chất tham gia",
             "Chất xúc tác"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "$K_C$ chỉ phụ thuộc vào bản chất phản ứng và nhiệt độ. Chọn A."
         },
         {
@@ -142,12 +142,12 @@
           "type": "mcq",
           "question": "Chất nào sau đây là chất điện li mạnh?",
           "options": [
-            "$\\text{NaOH}$",
+            "$\\text{HF}$",
             "$\\text{CH}_3\\text{COOH}$",
             "$\\text{H}_2\\text{O}$",
-            "$\\text{HF}$"
+            "$\\text{NaOH}$"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "$\\text{NaOH}$ là base mạnh điện li hoàn toàn. Chọn A."
         },
         {
@@ -155,12 +155,12 @@
           "type": "mcq",
           "question": "Dung dịch có pH < 7 ở $25^\\circ\\text{C}$ có môi trường:",
           "options": [
-            "Acid",
-            "Base",
             "Trung tính",
+            "Base",
+            "Acid",
             "Lưỡng tính"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "pH < 7 là môi trường acid. Chọn A."
         },
         {
@@ -168,12 +168,12 @@
           "type": "mcq",
           "question": "Giá trị tích số ion của nước $K_w = [H^+][OH^-]$ ở $25^\\circ\\text{C}$ bằng:",
           "options": [
-            "$1{,}0 \\cdot 10^{-14}$",
             "$1{,}0 \\cdot 10^{-7}$",
+            "$1{,}0 \\cdot 10^{-14}$",
             "$1{,}0 \\cdot 10^{-1}$",
             "$1{,}0 \\cdot 10^{-12}$"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Tích số ion của nước ở 25 độ C là hằng số bằng $10^{-14}$. Chọn A."
         },
         {
@@ -255,12 +255,12 @@
           "type": "mcq",
           "question": "Khí ammonia ($\\text{NH}_3$) làm quỳ tím ẩm chuyển sang màu:",
           "options": [
-            "Xanh",
+            "Mất màu",
             "Đỏ",
             "Không đổi màu",
-            "Mất màu"
+            "Xanh"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Ammonia có tính base tan trong nước tạo ion $OH^-$, làm quỳ tím hóa xanh. Chọn A."
         },
         {
@@ -268,12 +268,12 @@
           "type": "mcq",
           "question": "Kim loại nào sau đây thụ động trong dung dịch $\\text{HNO}_3$ đặc, nguội?",
           "options": [
-            "Al và Fe",
-            "Cu và Ag",
             "Zn và Mg",
+            "Cu và Ag",
+            "Al và Fe",
             "Na và K"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Al, Fe, Cr thụ động trong $\\text{HNO}_3$ và $\\text{H}_2\\text{SO}_4$ đặc nguội. Chọn A."
         },
         {
@@ -281,12 +281,12 @@
           "type": "mcq",
           "question": "Trong công nghiệp, phần lớn lượng nitrogen sản xuất ra được dùng để:",
           "options": [
-            "Tổng hợp ammonia",
             "Sản xuất rượu bia",
+            "Tổng hợp ammonia",
             "Bảo quản thực phẩm tươi",
             "Luyện kim nhôm"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Phần lớn nitrogen dùng để tổng hợp ammonia cho ngành phân bón. Chọn A."
         },
         {
@@ -368,12 +368,12 @@
           "type": "mcq",
           "question": "Khí nào sau đây là nguyên nhân chính gây ra hiện tượng mưa acid?",
           "options": [
-            "$\\text{SO}_2$ và $\\text{NO}_x$",
+            "$\\text{N}_2$",
             "$\\text{CH}_4$",
             "$\\text{CO}$",
-            "$\\text{N}_2$"
+            "$\\text{SO}_2$ và $\\text{NO}_x$"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "$\\text{SO}_2$ và các oxide của nitrogen gây mưa acid. Chọn A."
         },
         {
@@ -381,12 +381,12 @@
           "type": "mcq",
           "question": "Liên kết hóa học chủ yếu trong phân tử hợp chất hữu cơ là:",
           "options": [
-            "Liên kết cộng hóa trị",
-            "Liên kết ion",
             "Liên kết kim loại",
+            "Liên kết ion",
+            "Liên kết cộng hóa trị",
             "Liên kết hydrogen"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Hợp chất hữu cơ chủ yếu chứa liên kết cộng hóa trị. Chọn A."
         },
         {
@@ -394,12 +394,12 @@
           "type": "mcq",
           "question": "Chất nào sau đây là một hợp chất hữu cơ?",
           "options": [
-            "$\\text{CH}_4$",
             "$\\text{CO}_2$",
+            "$\\text{CH}_4$",
             "$\\text{CaCO}_3$",
             "$\\text{NaCN}$"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "$\\text{CH}_4$ (methane) là hydrocarbon hữu cơ. Các chất $CO_2, CaCO_3, NaCN$ là hợp chất vô cơ. Chọn A."
         },
         {

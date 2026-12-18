@@ -16,12 +16,12 @@
           "type": "mcq",
           "question": "Mark the word whose underlined part differs in pronunciation:\nA. balanced\nB. relaxed\nC. regular\nD. habit",
           "options": [
-            "A. balanced",
-            "B. relaxed",
             "C. regular",
+            "B. relaxed",
+            "A. balanced",
             "D. habit"
           ],
-          "correct": 2,
+          "correct": 0,
           "explanation": "'regular' /e/, others /æ/. Correct: C."
         },
         {
@@ -29,12 +29,12 @@
           "type": "mcq",
           "question": "Regular exercise and a ______ diet are essential for longevity.",
           "options": [
-            "balanced",
+            "imbalanced",
             "balance",
             "balancing",
-            "imbalanced"
+            "balanced"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "'balanced diet' is a fixed collocation. Correct: A."
         },
         {
@@ -42,12 +42,12 @@
           "type": "mcq",
           "question": "Antibiotics are only effective against infections caused by ______.",
           "options": [
-            "bacteria",
-            "viruses",
             "muscles",
+            "viruses",
+            "bacteria",
             "nutrients"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Antibiotics treat bacteria. Correct: A."
         },
         {
@@ -55,12 +55,12 @@
           "type": "mcq",
           "question": "I ______ to the gym three times last week.",
           "options": [
-            "went",
             "have gone",
+            "went",
             "go",
             "was going"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Past simple with 'last week'. Correct: A."
         },
         {
@@ -81,12 +81,12 @@
           "type": "mcq",
           "question": "The doctor advised him to cut down ______ sugary drinks.",
           "options": [
-            "on",
+            "of",
             "with",
             "in",
-            "of"
+            "on"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Cut down on: reduce. Correct: A."
         },
         {
@@ -94,12 +94,12 @@
           "type": "mcq",
           "question": "Life ______ has increased significantly due to medical advancements.",
           "options": [
-            "expectancy",
-            "expectation",
             "expectant",
+            "expectation",
+            "expectancy",
             "expecting"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "'Life expectancy' (tuổi thọ kỳ vọng). Correct: A."
         },
         {
@@ -107,12 +107,12 @@
           "type": "mcq",
           "question": "Eating plenty of fresh vegetables strengthens your immune ______.",
           "options": [
-            "system",
             "routine",
+            "system",
             "muscle",
             "organ"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "'Immune system' (hệ miễn dịch). Correct: A."
         },
         {
@@ -133,12 +133,12 @@
           "type": "mcq",
           "question": "Drinking enough water helps flush out harmful ______ from the body.",
           "options": [
-            "toxins",
+            "proteins",
             "minerals",
             "vitamins",
-            "proteins"
+            "toxins"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Toxins (độc tố). Correct: A."
         },
         {
@@ -146,12 +146,12 @@
           "type": "mcq",
           "question": "He ______ jogging every morning for five years.",
           "options": [
-            "has practiced",
-            "practiced",
             "is practicing",
+            "practiced",
+            "has practiced",
             "practices"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Present perfect for action lasting up to present. Correct: A."
         }
       ],
@@ -168,12 +168,12 @@
           "type": "mcq",
           "question": "The generation gap often results from differences in ______ and values.",
           "options": [
-            "viewpoints",
-            "height",
             "temperature",
+            "height",
+            "viewpoints",
             "color"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Viewpoints and values. Correct: A."
         },
         {
@@ -181,12 +181,12 @@
           "type": "mcq",
           "question": "You ______ stay out past your curfew. Your parents will worry.",
           "options": [
-            "mustn't",
             "don't have to",
+            "mustn't",
             "should",
             "can"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Mustn't: prohibition. Correct: A."
         },
         {
@@ -207,12 +207,12 @@
           "type": "mcq",
           "question": "Grandparents often hold more ______ views compared to teenagers.",
           "options": [
-            "conservative",
+            "fashionable",
             "modern",
             "digital",
-            "fashionable"
+            "conservative"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Conservative (truyền thống, bảo thủ). Correct: A."
         },
         {
@@ -220,12 +220,12 @@
           "type": "mcq",
           "question": "Teenagers prefer to be ______ and make their own career choices.",
           "options": [
-            "independent",
-            "depend",
             "dependent",
+            "depend",
+            "independent",
             "dependence"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Adjective 'independent'. Correct: A."
         },
         {
@@ -233,12 +233,12 @@
           "type": "mcq",
           "question": "Open communication helps ______ the generation gap.",
           "options": [
-            "bridge",
             "build",
+            "bridge",
             "widen",
             "destroy"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "'Bridge the gap' (thu hẹp khoảng cách). Correct: A."
         },
         {
@@ -259,12 +259,12 @@
           "type": "mcq",
           "question": "Living in an extended family can lead to daily ______ over lifestyle habits.",
           "options": [
-            "conflicts",
+            "harmonies",
             "peace",
             "agreements",
-            "harmonies"
+            "conflicts"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Conflicts (mâu thuẫn). Correct: A."
         },
         {
@@ -272,12 +272,12 @@
           "type": "mcq",
           "question": "Parents ______ impose their career ambitions on their children.",
           "options": [
-            "shouldn't",
-            "must",
             "have to",
+            "must",
+            "shouldn't",
             "ought"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Shouldn't: advice not to. Correct: A."
         },
         {
@@ -285,12 +285,12 @@
           "type": "mcq",
           "question": "My grandmother is very ______ and always listens to my opinions.",
           "options": [
-            "open-minded",
             "narrow-minded",
+            "open-minded",
             "strict",
             "rude"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Open-minded (cởi mở). Correct: A."
         },
         {
@@ -333,12 +333,12 @@
           "type": "mcq",
           "question": "The rooftop garden ______ very refreshing after the rain.",
           "options": [
-            "smells",
+            "has smelled",
             "is smelling",
             "smell",
-            "has smelled"
+            "smells"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Linking verb 'smell' does not take continuous form here. Correct: A."
         },
         {
@@ -346,12 +346,12 @@
           "type": "mcq",
           "question": "More ______ zones will be established so citizens can stroll safely.",
           "options": [
-            "pedestrian",
-            "industrial",
             "highway",
+            "industrial",
+            "pedestrian",
             "aviation"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Pedestrian zone (khu đi bộ). Correct: A."
         },
         {
@@ -359,12 +359,12 @@
           "type": "mcq",
           "question": "High-rise buildings in eco-cities are designed to be energy-______.",
           "options": [
-            "efficient",
             "consuming",
+            "efficient",
             "wasting",
             "exhausting"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Energy-efficient (tiết kiệm năng lượng). Correct: A."
         },
         {
@@ -385,12 +385,12 @@
           "type": "mcq",
           "question": "Residents can report municipal issues via their mobile ______.",
           "options": [
-            "applications",
+            "rubbish",
             "traffic",
             "pollution",
-            "rubbish"
+            "applications"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Mobile applications. Correct: A."
         },
         {
@@ -398,12 +398,12 @@
           "type": "mcq",
           "question": "Urban ______ is a major challenge when rural citizens flock to metropolises.",
           "options": [
-            "overcrowding",
-            "emptiness",
             "reduction",
+            "emptiness",
+            "overcrowding",
             "silence"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Overcrowding (quá tải dân số). Correct: A."
         },
         {
@@ -411,12 +411,12 @@
           "type": "mcq",
           "question": "Green spaces promote both physical and ______ wellbeing.",
           "options": [
-            "mental",
             "metallic",
+            "mental",
             "mineral",
             "mechanic"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Mental wellbeing (sức khỏe tinh thần). Correct: A."
         },
         {
@@ -437,12 +437,12 @@
           "type": "mcq",
           "question": "Modern smart grids help reduce electricity ______ during peak hours.",
           "options": [
-            "waste",
+            "generation",
             "saving",
             "efficiency",
-            "generation"
+            "waste"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Electricity waste. Correct: A."
         },
         {
@@ -450,12 +450,12 @@
           "type": "mcq",
           "question": "Sensors will automatically detect and clean up ______ on the streets.",
           "options": [
-            "litter",
-            "plants",
             "pedestrians",
+            "plants",
+            "litter",
             "clouds"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Litter (rác thải). Correct: A."
         }
       ],
@@ -472,12 +472,12 @@
           "type": "mcq",
           "question": "Viet Nam officially became a member of ASEAN in ______.",
           "options": [
-            "1995",
-            "1997",
             "1990",
+            "1997",
+            "1995",
             "2000"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Viet Nam joined ASEAN on July 28, 1995. Correct: A."
         },
         {
@@ -485,12 +485,12 @@
           "type": "mcq",
           "question": "ASEAN aims to promote regional peace, stability and economic ______.",
           "options": [
-            "growth",
             "decline",
+            "growth",
             "isolation",
             "disruption"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Economic growth. Correct: A."
         },
         {
@@ -511,12 +511,12 @@
           "type": "mcq",
           "question": "Member states work together to achieve common ______ in Southeast Asia.",
           "options": [
-            "goals",
+            "barriers",
             "fights",
             "arguments",
-            "barriers"
+            "goals"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Common goals. Correct: A."
         },
         {
@@ -524,12 +524,12 @@
           "type": "mcq",
           "question": "Viet Nam has contributed actively ______ all ASEAN activities.",
           "options": [
-            "to",
-            "for",
             "with",
+            "for",
+            "to",
             "at"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Contribute to something. Correct: A."
         },
         {
@@ -537,12 +537,12 @@
           "type": "mcq",
           "question": "Students can apply for various educational ______ in ASEAN universities.",
           "options": [
-            "scholarships",
             "fines",
+            "scholarships",
             "bills",
             "taxes"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Scholarships (học bổng). Correct: A."
         },
         {
@@ -563,12 +563,12 @@
           "type": "mcq",
           "question": "Tourism has blossomed thanks to visa-free ______ among member states.",
           "options": [
-            "travel",
+            "inspection",
             "quarantine",
             "barriers",
-            "inspection"
+            "travel"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Visa-free travel. Correct: A."
         },
         {
@@ -576,12 +576,12 @@
           "type": "mcq",
           "question": "They ______ for three hours before reaching an agreement.",
           "options": [
-            "had negotiated",
-            "negotiate",
             "negotiating",
+            "negotiate",
+            "had negotiated",
             "have negotiated"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Past perfect before simple past. Correct: A."
         },
         {
@@ -589,12 +589,12 @@
           "type": "mcq",
           "question": "The ASEAN emblem features ten stalks of ______ representing friendship.",
           "options": [
-            "padi",
             "bamboo",
+            "padi",
             "lotus",
             "wheat"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Ten stalks of padi (lúa). Correct: A."
         },
         {
@@ -615,12 +615,12 @@
           "type": "mcq",
           "question": "The ASEAN Community was officially formed on December 31, ______.",
           "options": [
-            "2015",
+            "2005",
             "2010",
             "2020",
-            "2005"
+            "2015"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "Formed on Dec 31, 2015. Correct: A."
         }
       ],

@@ -428,8 +428,10 @@ const MistakeStore = {
     };
 
     const appTarget = (typeof App !== 'undefined') ? App : ((typeof app !== 'undefined') ? app : (typeof window !== 'undefined' ? (window.App || window.app) : null));
-    if (appTarget) {
-      if (typeof appTarget.startLearning === 'function') {
+    if (appTarget && questions.length > 0) {
+      if (typeof appTarget.startPracticeWithQuestions === 'function') {
+        appTarget.startPracticeWithQuestions(questions, sessionConfig.subjectId);
+      } else if (typeof appTarget.startLearning === 'function') {
         appTarget.startLearning(sessionConfig);
       } else if (typeof appTarget.navigateTo === 'function') {
         appTarget.currentSubject = sessionConfig.subjectId;

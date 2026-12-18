@@ -29,12 +29,12 @@
           "type": "mcq",
           "question": "Gia tốc của một chất điểm dao động điều hòa biến thiên theo phương trình:",
           "options": [
-            "$a = -\\omega^2 x$",
+            "$a = -\\omega^2 / x$",
             "$a = \\omega^2 x$",
             "$a = -\\omega x$",
-            "$a = -\\omega^2 / x$"
+            "$a = -\\omega^2 x$"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "$a = v' = -\\omega^2 x$. Chọn A."
         },
         {
@@ -42,12 +42,12 @@
           "type": "mcq",
           "question": "Vận tốc của chất điểm đạt giá trị cực đại khi chất điểm đi qua:",
           "options": [
-            "Vị trí cân bằng theo chiều dương",
-            "Vị trí biên dương",
             "Vị trí biên âm",
+            "Vị trí biên dương",
+            "Vị trí cân bằng theo chiều dương",
             "Vị trí cân bằng theo chiều âm"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "$v_{\\max} = +\\omega A$ tại vị trí cân bằng theo chiều dương. Chọn A."
         },
         {
@@ -55,12 +55,12 @@
           "type": "mcq",
           "question": "Một con lắc lò xo có khối lượng $m$ và độ cứng $k$. Chu kỳ dao động riêng là:",
           "options": [
-            "$T = 2\\pi \\sqrt{\\frac{m}{k}}$",
             "$T = 2\\pi \\sqrt{\\frac{k}{m}}$",
+            "$T = 2\\pi \\sqrt{\\frac{m}{k}}$",
             "$T = \\frac{1}{2\\pi}\\sqrt{\\frac{m}{k}}$",
             "$T = 2\\pi\\sqrt{\\frac{g}{l}}$"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "$T = 2\\pi\\sqrt{m/k}$. Chọn A."
         },
         {
@@ -81,12 +81,12 @@
           "type": "mcq",
           "question": "Đồ thị biểu diễn mối liên hệ giữa gia tốc $a$ và li độ $x$ là:",
           "options": [
-            "Đoạn thẳng qua gốc tọa độ",
+            "Đường parabol",
             "Đường tròn",
             "Đường elip",
-            "Đường parabol"
+            "Đoạn thẳng qua gốc tọa độ"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "$a = -\\omega^2 x$ là đoạn thẳng qua gốc tọa độ hệ số góc âm. Chọn A."
         },
         {
@@ -94,12 +94,12 @@
           "type": "mcq",
           "question": "Vectơ lực kéo về tác dụng lên vật dao động điều hòa luôn:",
           "options": [
-            "Hướng về vị trí cân bằng",
-            "Cùng chiều với chuyển động",
             "Ngược chiều với gia tốc",
+            "Cùng chiều với chuyển động",
+            "Hướng về vị trí cân bằng",
             "Có độ lớn không đổi"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Lực kéo về $F = -kx$ luôn hướng về vị trí cân bằng. Chọn A."
         },
         {
@@ -155,12 +155,12 @@
           "type": "mcq",
           "question": "Cơ năng của con lắc lò xo dao động điều hòa tỉ lệ thuận với:",
           "options": [
-            "Bình phương biên độ dao động",
-            "Biên độ dao động",
             "Căn bậc hai của biên độ",
+            "Biên độ dao động",
+            "Bình phương biên độ dao động",
             "Nghịch đảo biên độ"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "$W = \\frac{1}{2} k A^2$. Chọn A."
         },
         {
@@ -168,12 +168,12 @@
           "type": "mcq",
           "question": "Chu kỳ dao động của con lắc đơn phụ thuộc vào:",
           "options": [
-            "Chiều dài dây treo và gia tốc trọng trường",
             "Khối lượng của quả cầu",
+            "Chiều dài dây treo và gia tốc trọng trường",
             "Biên độ dao động lớn",
             "Thời gian kích thích"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "$T = 2\\pi\\sqrt{l/g}$ không phụ thuộc khối lượng. Chọn A."
         },
         {
@@ -194,12 +194,12 @@
           "type": "mcq",
           "question": "Một con lắc lò xo có $k = 100$ N/m, $m = 100$ g dao động điều hòa. Tần số góc riêng của con lắc là:",
           "options": [
-            "$\\approx 31{,}6$ rad/s",
+            "$100$ rad/s",
             "$10$ rad/s",
             "$1$ rad/s",
-            "$100$ rad/s"
+            "$\\approx 31{,}6$ rad/s"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "$\\omega = \\sqrt{100/0{,}1} = \\sqrt{1000} \\approx 31{,}6$ rad/s. Chọn A."
         },
         {
@@ -255,12 +255,12 @@
           "type": "mcq",
           "question": "Bước sóng $\\lambda$ là quãng đường sóng truyền đi được trong thời gian:",
           "options": [
-            "Một chu kì dao động",
+            "Hai chu kì dao động",
             "Nửa chu kì dao động",
             "Một giây",
-            "Hai chu kì dao động"
+            "Một chu kì dao động"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "$\\lambda = v \\cdot T$. Chọn A."
         },
         {
@@ -268,12 +268,12 @@
           "type": "mcq",
           "question": "Một sóng có tần số $50$ Hz truyền với tốc độ $100$ m/s. Bước sóng là:",
           "options": [
-            "$2$ m",
-            "$0{,}5$ m",
             "$5000$ m",
+            "$0{,}5$ m",
+            "$2$ m",
             "$200$ m"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "$\\lambda = 100/50 = 2$ m. Chọn A."
         },
         {
@@ -281,12 +281,12 @@
           "type": "mcq",
           "question": "Hai nguồn sóng kết hợp là hai nguồn dao động:",
           "options": [
-            "Cùng phương, cùng tần số và hiệu số pha không đổi",
             "Cùng biên độ và cùng pha",
+            "Cùng phương, cùng tần số và hiệu số pha không đổi",
             "Cùng tốc độ truyền sóng",
             "Ngược pha và khác tần số"
           ],
-          "correct": 0,
+          "correct": 1,
           "explanation": "Định nghĩa nguồn kết hợp: cùng phương, cùng tần số, hiệu số pha không đổi theo thời gian. Chọn A."
         },
         {
@@ -368,12 +368,12 @@
           "type": "mcq",
           "question": "Đơn vị của cường độ điện trường trong hệ SI là:",
           "options": [
-            "Vôn trên mét (V/m)",
+            "Jun (J)",
             "Newton (N)",
             "Culông (C)",
-            "Jun (J)"
+            "Vôn trên mét (V/m)"
           ],
-          "correct": 0,
+          "correct": 3,
           "explanation": "$E = F/q$ có đơn vị V/m hoặc N/C. Chọn A."
         },
         {
@@ -381,12 +381,12 @@
           "type": "mcq",
           "question": "Khoảng cách giữa hai nút sóng liên tiếp trong sóng dừng bằng:",
           "options": [
-            "$\\lambda/2$",
-            "$\\lambda$",
             "$\\lambda/4$",
+            "$\\lambda$",
+            "$\\lambda/2$",
             "$2\\lambda$"
           ],
-          "correct": 0,
+          "correct": 2,
           "explanation": "Hai nút hoặc hai bụng liên tiếp cách nhau $\\lambda/2$. Chọn A."
         },
         {

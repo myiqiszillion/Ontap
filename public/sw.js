@@ -3,7 +3,7 @@
  * Caching strategy: Network-First for app shell code (ensuring fresh UI), Cache-First for static offline fallback
  */
 
-const CACHE_NAME = 'ntmk-cache-v24-cf-kv-conversion-20261217';
+const CACHE_NAME = 'ntmk-cache-v25-mistake-drill-20261218';
 
 const STATIC_SHELL = [
   '/',
@@ -36,6 +36,7 @@ const STATIC_SHELL = [
   '/css/result-view.css',
   '/css/icons.css',
   '/css/athenaeum-theme.css',
+  '/css/modern-refine.css',
   '/js/icons.js',
   '/js/audio.js',
   '/js/api.js',
@@ -66,6 +67,7 @@ const STATIC_SHELL = [
   '/js/result-card.js',
   '/js/intro-splash.js',
   '/js/tilt-3d.js',
+  '/js/tenant-branding.js',
   '/js/app.js',
   '/data/subjects.json'
 ];

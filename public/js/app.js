@@ -185,22 +185,34 @@ const app = {
 
   navigateTo(routeId, param = null) {
     AppRouter.navigate(routeId, param);
+  },
 
-    if (routeId === 'announcements') {
-      this.loadAnnouncements();
-    } else if (routeId === 'diagnostic') {
-      if (window.DiagnosticView) DiagnosticView.init();
-    } else if (routeId === 'planner') {
-      if (window.PlannerView) PlannerView.init();
-    } else if (routeId === 'checker') {
-      if (window.Checker) Checker.init(param || this.currentSubject || 'lichsu11');
-    } else if (routeId === 'mistakes') {
-      if (window.MistakeView) MistakeView.render();
-    } else if (routeId === 'custom-exam') {
-      if (window.CustomExam) CustomExam.init(param || this.currentSubject || 'lichsu11');
-    } else if (routeId === 'importer') {
-      if (window.SmartImporterView) SmartImporterView.init();
+  startPracticeWithQuestions(questions, subjectId = null) {
+    if (!Array.isArray(questions) || questions.length === 0) return false;
+    const targetSub = subjectId || this.currentSubject || 'lichsu11';
+    this.currentSubject = targetSub;
+    this.currentQuestions = questions;
+    this.learningMode = 'practice';
+    this.navigateTo('practice');
+    if (typeof Study !== 'undefined' && Study.init) {
+      Study.init({ subject: targetSub, questions }, 'practice');
     }
+    return true;
+  },
+
+  drillLastExamMistakes() {
+    if (typeof Quiz !== 'undefined' && Array.isArray(Quiz.lastMistakeQuestions) && Quiz.lastMistakeQuestions.length > 0) {
+      this.startPracticeWithQuestions(Quiz.lastMistakeQuestions, this.currentSubject);
+      return;
+    }
+    if (typeof MistakeStore !== 'undefined' && MistakeStore.generatePracticeSession) {
+      const res = MistakeStore.generatePracticeSession({ subjectId: this.currentSubject || 'all' });
+      if (!res || !res.count) {
+        this.navigateTo('mistakes');
+      }
+      return;
+    }
+    this.navigateTo('mistakes');
   },
 
 
@@ -918,6 +930,18 @@ const app = {
     const trophySlot = document.getElementById('result-trophy-slot');
     if (trophySlot) {
       trophySlot.style.display = percentage >= 80 ? 'flex' : 'none';
+    }
+
+    const drillBtn = document.getElementById('btn-drill-last-mistakes');
+    const drillLabel = document.getElementById('drill-last-mistakes-label');
+    const missedCount = (typeof Quiz !== 'undefined' && Array.isArray(Quiz.lastMistakeQuestions))
+      ? Quiz.lastMistakeQuestions.length
+      : 0;
+    if (drillBtn) {
+      drillBtn.style.display = missedCount > 0 ? 'inline-flex' : 'none';
+    }
+    if (drillLabel && missedCount > 0) {
+      drillLabel.textContent = `Luyện ngay ${missedCount} câu vừa sai`;
     }
 
     // Celebratory Confetti & Victory Fanfare for high achievement (score >= 80%)
