@@ -3,7 +3,7 @@
  * Caching strategy: Network-First for app shell code (ensuring fresh UI), Cache-First for static offline fallback
  */
 
-const CACHE_NAME = 'ntmk-cache-v25-mistake-drill-20261218';
+const CACHE_NAME = 'ntmk-cache-v26-offline-banks-20261219';
 
 const STATIC_SHELL = [
   '/',
@@ -69,15 +69,19 @@ const STATIC_SHELL = [
   '/js/tilt-3d.js',
   '/js/tenant-branding.js',
   '/js/app.js',
-  '/data/subjects.json'
+  '/data/subjects.json',
+  '/data/toan11.json',
+  '/data/vatli11.json',
+  '/data/hoahoc11.json',
+  '/data/tienganh11.json',
+  '/data/lichsu11.json',
+  '/data/sinhhoc11.json'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_SHELL).catch((err) => {
-        console.warn('Pre-cache partially failed:', err);
-      });
+      return Promise.allSettled(STATIC_SHELL.map((assetUrl) => cache.add(assetUrl)));
     }).then(() => self.skipWaiting())
   );
 });
@@ -137,13 +141,29 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => {
-          return caches.open(CACHE_NAME).then((cache) => {
-            return cache.match(request).then((cachedResponse) => {
-              if (cachedResponse) return cachedResponse;
-              if (request.mode === 'navigate') {
-                return cache.match('/index.html');
-              }
-              return null;
+          return caches.open(CACHE_NAME).then(async (cache) => {
+            const cachedResponse = await cache.match(request);
+            if (cachedResponse) return cachedResponse;
+
+            // Offline fallback from API endpoints to pre-cached Grade-11 static JSON banks
+            if (url.pathname === '/api/subjects') {
+              const fallbackSubjects = await cache.match('/data/subjects.json');
+              if (fallbackSubjects) return fallbackSubjects;
+            }
+            const subjectApiMatch = url.pathname.match(/^\/api\/data\/([a-z0-9]+)$/);
+            if (subjectApiMatch && url.searchParams.get('mode') !== 'exam') {
+              const fallbackBank = await cache.match(`/data/${subjectApiMatch[1]}.json`);
+              if (fallbackBank) return fallbackBank;
+            }
+
+            if (request.mode === 'navigate') {
+              const shellHtml = await cache.match('/index.html');
+              if (shellHtml) return shellHtml;
+            }
+
+            return new Response(JSON.stringify({ error: 'Offline and resource not cached' }), {
+              status: 503,
+              headers: { 'Content-Type': 'application/json; charset=utf-8' }
             });
           });
         })

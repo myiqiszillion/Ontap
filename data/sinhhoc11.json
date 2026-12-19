@@ -244,6 +244,22 @@
           ],
           "correct": 2,
           "explanation": "Các dấu hiệu đặc trưng gồm: (2), (3), (4), (5). Phát biểu (1) là sinh sản. Có 4 phát biểu đúng. Chọn C."
+        },
+        {
+          "id": "sinhhoc11_b1_sa01",
+          "type": "shortanswer",
+          "question": "Một chuỗi thức ăn đồng cỏ mở đầu bằng cỏ xanh tích lũy được $20000\\text{ kcal}$ năng lượng quang hợp. Biết hiệu suất chuyển hóa năng lượng sang bậc dinh dưỡng tiếp theo (châu chấu ăn cỏ) là $10\\%$. Năng lượng châu chấu tích lũy được là bao nhiêu $\\text{kcal}$?",
+          "correct": "2000",
+          "correctAnswer": "2000",
+          "explanation": "Năng lượng châu chấu tích lũy được là $20000 \\times 10\\% = 2000\\text{ kcal}$. Đáp án: 2000."
+        },
+        {
+          "id": "sinhhoc11_b1_sa02",
+          "type": "shortanswer",
+          "question": "Mỗi phân tử ATP (Adenosine triphosphate) trong tế bào sống chứa bao nhiêu liên kết phosphate cao năng (giàu năng lượng)?",
+          "correct": "2",
+          "correctAnswer": "2",
+          "explanation": "Phân tử ATP gồm 3 nhóm phosphate nhưng chỉ có 2 liên kết phosphate cao năng nằm giữa các nhóm phosphate ngoài cùng ($\\alpha-\\beta$ và $\\beta-\\gamma$). Đáp án: 2."
         }
       ],
       "questionGroups": [
@@ -629,6 +645,22 @@
           "correct": 3,
           "explanation": "Cả 4 phát biểu (I), (II), (III), (IV) đều đúng theo nguyên tắc bón phân hợp lí trong nông nghiệp. Chọn D.",
           "image": "assets/biology/image6.png"
+        },
+        {
+          "id": "sinhhoc11_b2_sa01",
+          "type": "shortanswer",
+          "question": "Một cây ngô hút $200\\text{ gam}$ nước từ đất trong một ngày đêm. Biết $98\\%$ lượng nước hút vào bị thoát qua lá dưới dạng hơi. Khối lượng nước cây giữ lại để tổng hợp chất hữu cơ và duy trì hoạt động sống là bao nhiêu gam?",
+          "correct": "4",
+          "correctAnswer": "4",
+          "explanation": "Tỉ lệ nước cây giữ lại là $100\\% - 98\\% = 2\\%$. Khối lượng nước giữ lại là $200 \\times 2\\% = 4\\text{ gam}$. Đáp án: 4."
+        },
+        {
+          "id": "sinhhoc11_b2_sa02",
+          "type": "shortanswer",
+          "question": "Khi quan sát tiêu bản biểu bì mặt dưới lá thài lài dưới kính hiển vi trong vùng diện tích $0{,}5\\text{ mm}^2$, học sinh đếm được $65$ khí khổng. Mật độ khí khổng trung bình ở mặt dưới lá này là bao nhiêu khí khổng trên $1\\text{ mm}^2$?",
+          "correct": "130",
+          "correctAnswer": "130",
+          "explanation": "Mật độ khí khổng trên $1\\text{ mm}^2$ là $\\frac{65}{0{,}5} = 130\\text{ khí khổng/mm}^2$. Đáp án: 130."
         }
       ],
       "questionGroups": [
@@ -1210,6 +1242,22 @@
           ],
           "correct": 2,
           "explanation": "Nhận định (1) sai vì tới điểm bão hòa CO2 thì cường độ quang hợp không tăng thêm. Các nhận định (2), (3), (4) đúng. Có 3 nhận định đúng. Chọn C."
+        },
+        {
+          "id": "sinhhoc11_b3_sa01",
+          "type": "shortanswer",
+          "question": "Theo phương trình tổng quát của quang hợp ở thực vật xanh ($6\\text{CO}_2 + 12\\text{H}_2\\text{O} \\rightarrow \\text{C}_6\\text{H}_{12}\\text{O}_6 + 6\\text{O}_2 + 6\\text{H}_2\\text{O}$), để tổng hợp được $2\\text{ mol}$ glucose cần cố định tối thiểu bao nhiêu $\\text{mol } \\text{CO}_2$?",
+          "correct": "12",
+          "correctAnswer": "12",
+          "explanation": "Để tổng hợp $1\\text{ mol}$ glucose ($\\text{C}_6\\text{H}_{12}\\text{O}_6$) cần $6\\text{ mol } \\text{CO}_2$, do đó tổng hợp $2\\text{ mol}$ glucose cần $2 \\times 6 = 12\\text{ mol } \\text{CO}_2$. Đáp án: 12."
+        },
+        {
+          "id": "sinhhoc11_b3_sa02",
+          "type": "shortanswer",
+          "question": "Trong pha sáng của quang hợp ở lục lạp, quá trình quang phân li hoàn toàn $4$ phân tử nước ($\\text{H}_2\\text{O}$) giải phóng ra tối đa bao nhiêu phân tử khí oxygen ($\\text{O}_2$)?",
+          "correct": "2",
+          "correctAnswer": "2",
+          "explanation": "Phương trình quang phân li nước: $2\\text{H}_2\\text{O} \\rightarrow 4\\text{H}^+ + 4e^- + \\text{O}_2$. Vậy $4$ phân tử $\\text{H}_2\\text{O}$ tạo ra $\\frac{4}{2} = 2$ phân tử $\\text{O}_2$. Đáp án: 2."
         }
       ],
       "questionGroups": [
@@ -1592,6 +1640,22 @@
           ],
           "correct": 1,
           "explanation": "Các biện pháp (1) và (2) phù hợp. Biện pháp (3) sai (phải là CO2 cao); (4) sai (phải là O2 thấp). Có 2 biện pháp phù hợp. Chọn B."
+        },
+        {
+          "id": "sinhhoc11_b4_sa01",
+          "type": "shortanswer",
+          "question": "Quá trình lên men (phân giải kị khí) hoàn toàn $3$ phân tử glucose ở tế bào rễ cây ngập úng thu được tối đa bao nhiêu phân tử ATP?",
+          "correct": "6",
+          "correctAnswer": "6",
+          "explanation": "Lên men $1$ phân tử glucose chỉ tạo ra $2$ ATP ở giai đoạn đường phân. Do đó lên men $3$ phân tử glucose thu được $3 \\times 2 = 6$ ATP. Đáp án: 6."
+        },
+        {
+          "id": "sinhhoc11_b4_sa02",
+          "type": "shortanswer",
+          "question": "Trong hô hấp hiếu khí ở tế bào thực vật, khi phân giải hoàn toàn $1$ phân tử glucose thu được $32$ ATP, thì hiệu quả thu năng lượng ATP gấp bao nhiêu lần so với quá trình lên men $1$ phân tử glucose ($2$ ATP)?",
+          "correct": "16",
+          "correctAnswer": "16",
+          "explanation": "Tỉ số ATP giữa hô hấp hiếu khí và lên men trên cùng $1$ phân tử glucose là $\\frac{32}{2} = 16$ lần. Đáp án: 16."
         }
       ],
       "questionGroups": [
@@ -2035,6 +2099,22 @@
           ],
           "correct": 3,
           "explanation": "Các đề xuất (I), (II), (III), (V) đúng. Đề xuất (IV) sai vì sau khi ăn cần nghỉ ngơi hợp lý để máu tập trung vào các cơ quan tiêu hóa; vận động mạnh ngay sẽ làm ức chế tiêu hóa và dễ gây viêm đau dạ dày. Có 4 đề xuất đúng. Chọn D."
+        },
+        {
+          "id": "sinhhoc11_b5_sa01",
+          "type": "shortanswer",
+          "question": "Biết $1\\text{ gam}$ carbohydrate hoặc protein cung cấp $4\\text{ kcal}$, còn $1\\text{ gam}$ lipid cung cấp $9\\text{ kcal}$. Một khẩu phần bữa sáng của học sinh gồm $50\\text{ g}$ carbohydrate, $20\\text{ g}$ protein và $10\\text{ g}$ lipid cung cấp tổng cộng bao nhiêu $\\text{kcal}$ năng lượng?",
+          "correct": "370",
+          "correctAnswer": "370",
+          "explanation": "Tổng năng lượng khẩu phần: $50 \\times 4 + 20 \\times 4 + 10 \\times 9 = 200 + 80 + 90 = 370\\text{ kcal}$. Đáp án: 370."
+        },
+        {
+          "id": "sinhhoc11_b5_sa02",
+          "type": "shortanswer",
+          "question": "Ở động vật nhai lại (như trâu, bò, cừu, dê), dạ dày được chia thành bao nhiêu ngăn chuyên hóa để tiêu hóa hiệu quả cellulose?",
+          "correct": "4",
+          "correctAnswer": "4",
+          "explanation": "Dạ dày động vật nhai lại gồm 4 ngăn: dạ cỏ, dạ tổ ong, dạ lá sách và dạ múi khế (dạ dày chính thức). Đáp án: 4."
         }
       ],
       "questionGroups": [

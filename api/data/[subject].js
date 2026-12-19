@@ -26,6 +26,7 @@ module.exports = (req, res) => {
 
     // If requested in exam mode, sanitize to prevent answer key leakage
     if (mode === 'exam' || req.headers['x-exam-mode'] === 'true') {
+      res.setHeader('Cache-Control', 'no-store');
       data = sanitizeLegacyLessonQuestions(data);
     }
 

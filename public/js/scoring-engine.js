@@ -348,7 +348,9 @@ const ScoringEngine = {
     let isOfficialBlueprint = false;
     if (cleanSub === 'toan' && mcqCnt === 12 && tfCnt === 4 && saCnt === 6 && cleanMaxScore === 10.0) {
       isOfficialBlueprint = true;
-    } else if ((cleanSub === 'vatli' || cleanSub === 'hoahoc') && mcqCnt === 18 && tfCnt === 4 && saCnt === 6 && cleanMaxScore === 10.0) {
+    } else if ((cleanSub === 'vatli' || cleanSub === 'hoahoc' || cleanSub === 'sinhhoc') && mcqCnt === 18 && tfCnt === 4 && saCnt === 6 && cleanMaxScore === 10.0) {
+      isOfficialBlueprint = true;
+    } else if (cleanSub === 'lichsu' && mcqCnt === 20 && tfCnt === 4 && saCnt === 0 && cleanMaxScore === 10.0) {
       isOfficialBlueprint = true;
     } else if (cleanSub === 'tienganh' && mcqCnt === 40 && cleanMaxScore === 10.0) {
       isOfficialBlueprint = true;

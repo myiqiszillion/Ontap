@@ -35,7 +35,7 @@
             "$a = -\\omega^2 x$"
           ],
           "correct": 3,
-          "explanation": "$a = v' = -\\omega^2 x$. Chọn A."
+          "explanation": "$a = v' = -\\omega^2 x$. Chọn D."
         },
         {
           "id": "vatli11_b1_mcq03",
@@ -48,7 +48,7 @@
             "Vị trí cân bằng theo chiều âm"
           ],
           "correct": 2,
-          "explanation": "$v_{\\max} = +\\omega A$ tại vị trí cân bằng theo chiều dương. Chọn A."
+          "explanation": "$v_{\\max} = +\\omega A$ tại vị trí cân bằng theo chiều dương. Chọn C."
         },
         {
           "id": "vatli11_b1_mcq04",
@@ -61,7 +61,7 @@
             "$T = 2\\pi\\sqrt{\\frac{g}{l}}$"
           ],
           "correct": 1,
-          "explanation": "$T = 2\\pi\\sqrt{m/k}$. Chọn A."
+          "explanation": "$T = 2\\pi\\sqrt{m/k}$. Chọn B."
         },
         {
           "id": "vatli11_b1_mcq05",
@@ -87,7 +87,7 @@
             "Đoạn thẳng qua gốc tọa độ"
           ],
           "correct": 3,
-          "explanation": "$a = -\\omega^2 x$ là đoạn thẳng qua gốc tọa độ hệ số góc âm. Chọn A."
+          "explanation": "$a = -\\omega^2 x$ là đoạn thẳng qua gốc tọa độ hệ số góc âm. Chọn D."
         },
         {
           "id": "vatli11_b1_mcq07",
@@ -100,7 +100,7 @@
             "Có độ lớn không đổi"
           ],
           "correct": 2,
-          "explanation": "Lực kéo về $F = -kx$ luôn hướng về vị trí cân bằng. Chọn A."
+          "explanation": "Lực kéo về $F = -kx$ luôn hướng về vị trí cân bằng. Chọn C."
         },
         {
           "id": "vatli11_b1_sa01",
@@ -161,7 +161,7 @@
             "Nghịch đảo biên độ"
           ],
           "correct": 2,
-          "explanation": "$W = \\frac{1}{2} k A^2$. Chọn A."
+          "explanation": "$W = \\frac{1}{2} k A^2$. Chọn C."
         },
         {
           "id": "vatli11_b2_mcq02",
@@ -174,7 +174,7 @@
             "Thời gian kích thích"
           ],
           "correct": 1,
-          "explanation": "$T = 2\\pi\\sqrt{l/g}$ không phụ thuộc khối lượng. Chọn A."
+          "explanation": "$T = 2\\pi\\sqrt{l/g}$ không phụ thuộc khối lượng. Chọn B."
         },
         {
           "id": "vatli11_b2_mcq03",
@@ -200,7 +200,7 @@
             "$\\approx 31{,}6$ rad/s"
           ],
           "correct": 3,
-          "explanation": "$\\omega = \\sqrt{100/0{,}1} = \\sqrt{1000} \\approx 31{,}6$ rad/s. Chọn A."
+          "explanation": "$\\omega = \\sqrt{100/0{,}1} = \\sqrt{1000} \\approx 31{,}6$ rad/s. Chọn D."
         },
         {
           "id": "vatli11_b2_sa01",
@@ -261,7 +261,7 @@
             "Một chu kì dao động"
           ],
           "correct": 3,
-          "explanation": "$\\lambda = v \\cdot T$. Chọn A."
+          "explanation": "$\\lambda = v \\cdot T$. Chọn D."
         },
         {
           "id": "vatli11_b3_mcq02",
@@ -274,7 +274,7 @@
             "$200$ m"
           ],
           "correct": 2,
-          "explanation": "$\\lambda = 100/50 = 2$ m. Chọn A."
+          "explanation": "$\\lambda = 100/50 = 2$ m. Chọn C."
         },
         {
           "id": "vatli11_b3_mcq03",
@@ -287,7 +287,7 @@
             "Ngược pha và khác tần số"
           ],
           "correct": 1,
-          "explanation": "Định nghĩa nguồn kết hợp: cùng phương, cùng tần số, hiệu số pha không đổi theo thời gian. Chọn A."
+          "explanation": "Định nghĩa nguồn kết hợp: cùng phương, cùng tần số, hiệu số pha không đổi theo thời gian. Chọn B."
         },
         {
           "id": "vatli11_b3_mcq04",
@@ -374,7 +374,7 @@
             "Vôn trên mét (V/m)"
           ],
           "correct": 3,
-          "explanation": "$E = F/q$ có đơn vị V/m hoặc N/C. Chọn A."
+          "explanation": "$E = F/q$ có đơn vị V/m hoặc N/C. Chọn D."
         },
         {
           "id": "vatli11_b4_mcq03",
@@ -387,7 +387,7 @@
             "$2\\lambda$"
           ],
           "correct": 2,
-          "explanation": "Hai nút hoặc hai bụng liên tiếp cách nhau $\\lambda/2$. Chọn A."
+          "explanation": "Hai nút hoặc hai bụng liên tiếp cách nhau $\\lambda/2$. Chọn C."
         },
         {
           "id": "vatli11_b4_sa01",

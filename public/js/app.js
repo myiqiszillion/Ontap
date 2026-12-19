@@ -1003,7 +1003,7 @@ const app = {
             <div class="bd-name">Trả lời ngắn</div>
             <div class="bd-score-badge ${breakdown.p3.earned > 0 ? 'score-positive' : ''}">+${breakdown.p3.earned} / ${breakdown.p3.total} đ</div>
             <div class="bd-desc">Đúng ${breakdown.p3.correct}/${breakdown.p3.count} câu vận dụng &amp; tư duy số</div>
-            <div class="bd-scale">Toán: 0.5 đ • Lí/Hóa: 0.25 đ</div>
+            <div class="bd-scale">Toán: 0.5 đ • Lí/Hóa/Sinh: 0.25 đ</div>
           </div>
         </div>
       `;

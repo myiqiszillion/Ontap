@@ -11,6 +11,13 @@ if (!formulaRendererModule && typeof require !== 'undefined') {
   } catch (e) {}
 }
 
+let scoringEngineModule = (typeof ScoringEngine !== 'undefined') ? ScoringEngine : null;
+if (!scoringEngineModule && typeof require !== 'undefined') {
+  try {
+    scoringEngineModule = require('./scoring-engine.js');
+  } catch (e) {}
+}
+
 const Quiz = {
   currentQuestionIndex: 0,
   questions: [],
@@ -719,7 +726,8 @@ const Quiz = {
         breakdown.p3.total += 1.0;
         totalPoints += 1.0;
 
-        const isCorrect = typeof ScoringEngine !== 'undefined' && ScoringEngine.evaluateShortAnswer(this.answers[i], q).isCorrect;
+        const se = (typeof ScoringEngine !== 'undefined' ? ScoringEngine : scoringEngineModule);
+        const isCorrect = Boolean(se && se.evaluateShortAnswer(this.answers[i], q).isCorrect);
 
         if (isCorrect) {
           earnedPoints += 1.0;
@@ -826,6 +834,7 @@ const Quiz = {
                 <span class="review-status-tag ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? 'Đúng' : 'Sai'}</span>
                 Bạn chọn: ${userText} ${!isCorrect ? `→ Đáp án: ${correctText}` : ''}
               </span>
+              ${(!isCorrect && stmt.explanation) ? `<div class="review-tf-stmt-expl" style="width:100%; font-size:0.86rem; color:var(--text-sub); margin-top:4px;">${this.renderContent(stmt.explanation)}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -849,18 +858,21 @@ const Quiz = {
           </div>
         `;
       } else if (isShortAnswer) {
-        const userText = String(this.answers[i] || '').trim();
+        const userText = String(this.answers[i] ?? '').trim();
         const normUser = userText.replace(/,/g, '.').toLowerCase();
 
         let accepted = [];
         if (q.shortAnswerPayload && Array.isArray(q.shortAnswerPayload.correctAnswers)) {
           accepted = q.shortAnswerPayload.correctAnswers.map(a => String(a).trim());
         } else {
-          const ans = q.correct !== undefined ? q.correct : (q.correctAnswer !== undefined ? q.correctAnswer : '');
+          const ans = q.correctAnswer !== undefined ? q.correctAnswer : (q.correct !== undefined ? q.correct : '');
           accepted = [String(ans).trim()];
         }
 
-        const isCorrect = accepted.some(a => a.replace(/,/g, '.').toLowerCase() === normUser);
+        const se = (typeof ScoringEngine !== 'undefined' ? ScoringEngine : scoringEngineModule);
+        const isCorrect = se
+          ? se.evaluateShortAnswer(this.answers[i], q).isCorrect
+          : (normUser !== '' && accepted.some(a => a.replace(/,/g, '.').toLowerCase() === normUser));
         const promptText = q.question || q.prompt || '';
 
         return `

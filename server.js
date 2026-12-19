@@ -36,6 +36,14 @@ app.use((req, res, next) => {
 });
 
 const rateLimitMap = new Map();
+function sweepExpiredRateLimits(now, windowMs) {
+  for (const [k, rec] of rateLimitMap.entries()) {
+    if (!rec || now - rec.startTime > windowMs) {
+      rateLimitMap.delete(k);
+    }
+  }
+}
+
 function createRateLimiter(options = {}) {
   const windowMs = options.windowMs || 60 * 1000;
   const max = options.max || 60;
@@ -44,8 +52,12 @@ function createRateLimiter(options = {}) {
   return (req, res, next) => {
     if (process.env.NODE_ENV === 'test') return next();
 
-    const ip = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
+    const forwarded = req.headers['x-forwarded-for'];
+    const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
+    if (rateLimitMap.size > 500) {
+      sweepExpiredRateLimits(now, windowMs);
+    }
     const key = `${ip}:${options.prefix || 'all'}`;
 
     let record = rateLimitMap.get(key);
@@ -215,6 +227,7 @@ app.get('/api/data/:subject', (req, res) => {
 
     // Prevent indirect leak of answer keys when exam mode requested
     if (req.query.mode === 'exam' || req.headers['x-exam-mode'] === 'true') {
+      res.setHeader('Cache-Control', 'no-store');
       data = sanitizeLegacyLessonQuestions(data);
     }
 
@@ -348,6 +361,7 @@ app.use('/data', (req, res, next) => {
     if (fs.existsSync(filePath)) {
       try {
         const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        res.setHeader('Cache-Control', 'no-store');
         return res.json(sanitizeLegacyLessonQuestions(raw));
       } catch (err) {
         return res.status(500).json({ error: 'Failed to process subject data' });

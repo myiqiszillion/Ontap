@@ -35,7 +35,7 @@
             "Phản ứng thu nhiệt"
           ],
           "correct": 3,
-          "explanation": "Tăng nhiệt độ làm cân bằng dịch chuyển theo chiều thu nhiệt. Chọn A."
+          "explanation": "Tăng nhiệt độ làm cân bằng dịch chuyển theo chiều thu nhiệt. Chọn D."
         },
         {
           "id": "hoahoc11_b1_mcq03",
@@ -48,7 +48,7 @@
             "Thêm chất xúc tác"
           ],
           "correct": 2,
-          "explanation": "Tăng áp suất dịch chuyển về phía ít mol khí hơn (chiều thuận). Chọn A."
+          "explanation": "Tăng áp suất dịch chuyển về phía ít mol khí hơn (chiều thuận). Chọn C."
         },
         {
           "id": "hoahoc11_b1_mcq04",
@@ -61,7 +61,7 @@
             "Chất xúc tác"
           ],
           "correct": 1,
-          "explanation": "$K_C$ chỉ phụ thuộc vào bản chất phản ứng và nhiệt độ. Chọn A."
+          "explanation": "$K_C$ chỉ phụ thuộc vào bản chất phản ứng và nhiệt độ. Chọn B."
         },
         {
           "id": "hoahoc11_b1_mcq05",
@@ -129,13 +129,13 @@
           "type": "mcq",
           "question": "Theo thuyết Brønsted - Lowry, base là chất:",
           "options": [
-            "Có khả năng nhận proton ($H^+$)",
             "Có khả năng cho proton ($H^+$)",
+            "Có khả năng nhận proton ($H^+$)",
             "Phân li ra $OH^-$ trong nước",
             "Chứa nhóm -OH"
           ],
-          "correct": 0,
-          "explanation": "Base là chất nhận proton ($H^+$). Chọn A."
+          "correct": 1,
+          "explanation": "Base là chất nhận proton ($H^+$). Chọn B."
         },
         {
           "id": "hoahoc11_b2_mcq02",
@@ -148,7 +148,7 @@
             "$\\text{NaOH}$"
           ],
           "correct": 3,
-          "explanation": "$\\text{NaOH}$ là base mạnh điện li hoàn toàn. Chọn A."
+          "explanation": "$\\text{NaOH}$ là base mạnh điện li hoàn toàn. Chọn D."
         },
         {
           "id": "hoahoc11_b2_mcq03",
@@ -161,7 +161,7 @@
             "Lưỡng tính"
           ],
           "correct": 2,
-          "explanation": "pH < 7 là môi trường acid. Chọn A."
+          "explanation": "pH < 7 là môi trường acid. Chọn C."
         },
         {
           "id": "hoahoc11_b2_mcq04",
@@ -174,7 +174,7 @@
             "$1{,}0 \\cdot 10^{-12}$"
           ],
           "correct": 1,
-          "explanation": "Tích số ion của nước ở 25 độ C là hằng số bằng $10^{-14}$. Chọn A."
+          "explanation": "Tích số ion của nước ở 25 độ C là hằng số bằng $10^{-14}$. Chọn B."
         },
         {
           "id": "hoahoc11_b2_mcq05",
@@ -242,13 +242,13 @@
           "type": "mcq",
           "question": "Khí nitrogen ($N_2$) khá trơ về mặt hóa học ở nhiệt độ thường là do:",
           "options": [
-            "Phân tử có liên kết ba bền vững",
-            "Nitrogen có độ âm điện lớn",
             "Bán kính nguyên tử nhỏ",
+            "Nitrogen có độ âm điện lớn",
+            "Phân tử có liên kết ba bền vững",
             "Nitrogen không có liên kết hóa học"
           ],
-          "correct": 0,
-          "explanation": "Liên kết ba $N \\equiv N$ có năng lượng liên kết rất lớn ($945$ kJ/mol) nên rất bền. Chọn A."
+          "correct": 2,
+          "explanation": "Liên kết ba $N \\equiv N$ có năng lượng liên kết rất lớn ($945$ kJ/mol) nên rất bền. Chọn C."
         },
         {
           "id": "hoahoc11_b3_mcq02",
@@ -261,7 +261,7 @@
             "Xanh"
           ],
           "correct": 3,
-          "explanation": "Ammonia có tính base tan trong nước tạo ion $OH^-$, làm quỳ tím hóa xanh. Chọn A."
+          "explanation": "Ammonia có tính base tan trong nước tạo ion $OH^-$, làm quỳ tím hóa xanh. Chọn D."
         },
         {
           "id": "hoahoc11_b3_mcq03",
@@ -274,7 +274,7 @@
             "Na và K"
           ],
           "correct": 2,
-          "explanation": "Al, Fe, Cr thụ động trong $\\text{HNO}_3$ và $\\text{H}_2\\text{SO}_4$ đặc nguội. Chọn A."
+          "explanation": "Al, Fe, Cr thụ động trong $\\text{HNO}_3$ và $\\text{H}_2\\text{SO}_4$ đặc nguội. Chọn C."
         },
         {
           "id": "hoahoc11_b3_mcq04",
@@ -287,7 +287,7 @@
             "Luyện kim nhôm"
           ],
           "correct": 1,
-          "explanation": "Phần lớn nitrogen dùng để tổng hợp ammonia cho ngành phân bón. Chọn A."
+          "explanation": "Phần lớn nitrogen dùng để tổng hợp ammonia cho ngành phân bón. Chọn B."
         },
         {
           "id": "hoahoc11_b3_mcq05",
@@ -355,13 +355,13 @@
           "type": "mcq",
           "question": "Để pha loãng dung dịch $\\text{H}_2\\text{SO}_4$ đặc an toàn, người ta phải:",
           "options": [
-            "Rót từ từ acid đặc vào nước và khuấy nhẹ",
+            "Đổ đồng thời acid và nước vào nhau",
             "Rót từ từ nước vào acid đặc",
             "Rót nhanh nước vào acid đặc",
-            "Đổ đồng thời acid và nước vào nhau"
+            "Rót từ từ acid đặc vào nước và khuấy nhẹ"
           ],
-          "correct": 0,
-          "explanation": "Rót từ từ acid vào nước để tránh tỏa nhiệt làm sôi acid bắn ra ngoài gây bỏng. Chọn A."
+          "correct": 3,
+          "explanation": "Rót từ từ acid vào nước để tránh tỏa nhiệt làm sôi acid bắn ra ngoài gây bỏng. Chọn D."
         },
         {
           "id": "hoahoc11_b4_mcq02",
@@ -374,7 +374,7 @@
             "$\\text{SO}_2$ và $\\text{NO}_x$"
           ],
           "correct": 3,
-          "explanation": "$\\text{SO}_2$ và các oxide của nitrogen gây mưa acid. Chọn A."
+          "explanation": "$\\text{SO}_2$ và các oxide của nitrogen gây mưa acid. Chọn D."
         },
         {
           "id": "hoahoc11_b4_mcq03",
@@ -387,7 +387,7 @@
             "Liên kết hydrogen"
           ],
           "correct": 2,
-          "explanation": "Hợp chất hữu cơ chủ yếu chứa liên kết cộng hóa trị. Chọn A."
+          "explanation": "Hợp chất hữu cơ chủ yếu chứa liên kết cộng hóa trị. Chọn C."
         },
         {
           "id": "hoahoc11_b4_mcq04",
@@ -400,7 +400,7 @@
             "$\\text{NaCN}$"
           ],
           "correct": 1,
-          "explanation": "$\\text{CH}_4$ (methane) là hydrocarbon hữu cơ. Các chất $CO_2, CaCO_3, NaCN$ là hợp chất vô cơ. Chọn A."
+          "explanation": "$\\text{CH}_4$ (methane) là hydrocarbon hữu cơ. Các chất $CO_2, CaCO_3, NaCN$ là hợp chất vô cơ. Chọn B."
         },
         {
           "id": "hoahoc11_b4_mcq05",

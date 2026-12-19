@@ -84,16 +84,19 @@ function sanitizeLegacyLessonQuestions(data) {
     lessons: data.lessons.map(lesson => ({
       ...lesson,
       questions: Array.isArray(lesson.questions) ? lesson.questions.map(q => {
-        const { correct, correctAnswer, explanation, ...safeQ } = q;
+        const { correct, correctAnswer, answer, explanation, solution, pedagogicalSolution, ...safeQ } = q;
         return safeQ;
       }) : [],
-      questionGroups: Array.isArray(lesson.questionGroups) ? lesson.questionGroups.map(g => ({
-        ...g,
-        statements: Array.isArray(g.statements) ? g.statements.map(s => {
-          const { correct, explanation, ...safeS } = s;
-          return safeS;
-        }) : []
-      })) : []
+      questionGroups: Array.isArray(lesson.questionGroups) ? lesson.questionGroups.map(g => {
+        const { explanation, solution, pedagogicalSolution, ...safeG } = g;
+        return {
+          ...safeG,
+          statements: Array.isArray(g.statements) ? g.statements.map(s => {
+            const { correct, answer, explanation: stmtExplanation, ...safeS } = s;
+            return safeS;
+          }) : []
+        };
+      }) : []
     }))
   };
 }

@@ -14,15 +14,15 @@
         {
           "id": "tienganh11_u1_mcq01",
           "type": "mcq",
-          "question": "Mark the word whose underlined part differs in pronunciation:\nA. balanced\nB. relaxed\nC. regular\nD. habit",
+          "question": "Mark the word whose stressed vowel sound differs in pronunciation from the other three:",
           "options": [
-            "C. regular",
-            "B. relaxed",
-            "A. balanced",
-            "D. habit"
+            "regular",
+            "relaxed",
+            "balanced",
+            "habit"
           ],
           "correct": 0,
-          "explanation": "'regular' /e/, others /æ/. Correct: C."
+          "explanation": "'regular' (/ˈreɡjələr/) has the stressed vowel /e/, whereas 'relaxed' (/rɪˈlækst/), 'balanced' (/ˈbælənst/), and 'habit' (/ˈhæbɪt/) have /æ/. Correct: A."
         },
         {
           "id": "tienganh11_u1_mcq02",
@@ -35,7 +35,7 @@
             "balanced"
           ],
           "correct": 3,
-          "explanation": "'balanced diet' is a fixed collocation. Correct: A."
+          "explanation": "'balanced diet' is a fixed collocation. Correct: D."
         },
         {
           "id": "tienganh11_u1_mcq03",
@@ -48,7 +48,7 @@
             "nutrients"
           ],
           "correct": 2,
-          "explanation": "Antibiotics treat bacteria. Correct: A."
+          "explanation": "Antibiotics treat bacteria. Correct: C."
         },
         {
           "id": "tienganh11_u1_mcq04",
@@ -61,7 +61,7 @@
             "was going"
           ],
           "correct": 1,
-          "explanation": "Past simple with 'last week'. Correct: A."
+          "explanation": "Past simple with 'last week'. Correct: B."
         },
         {
           "id": "tienganh11_u1_mcq05",
@@ -87,7 +87,7 @@
             "on"
           ],
           "correct": 3,
-          "explanation": "Cut down on: reduce. Correct: A."
+          "explanation": "Cut down on: reduce. Correct: D."
         },
         {
           "id": "tienganh11_u1_mcq07",
@@ -100,7 +100,7 @@
             "expecting"
           ],
           "correct": 2,
-          "explanation": "'Life expectancy' (tuổi thọ kỳ vọng). Correct: A."
+          "explanation": "'Life expectancy' (tuổi thọ kỳ vọng). Correct: C."
         },
         {
           "id": "tienganh11_u1_mcq08",
@@ -113,7 +113,7 @@
             "organ"
           ],
           "correct": 1,
-          "explanation": "'Immune system' (hệ miễn dịch). Correct: A."
+          "explanation": "'Immune system' (hệ miễn dịch). Correct: B."
         },
         {
           "id": "tienganh11_u1_mcq09",
@@ -139,7 +139,7 @@
             "toxins"
           ],
           "correct": 3,
-          "explanation": "Toxins (độc tố). Correct: A."
+          "explanation": "Toxins (độc tố). Correct: D."
         },
         {
           "id": "tienganh11_u1_mcq11",
@@ -152,7 +152,7 @@
             "practices"
           ],
           "correct": 2,
-          "explanation": "Present perfect for action lasting up to present. Correct: A."
+          "explanation": "Present perfect for action lasting up to present. Correct: C."
         }
       ],
       "questionGroups": []
@@ -174,7 +174,7 @@
             "color"
           ],
           "correct": 2,
-          "explanation": "Viewpoints and values. Correct: A."
+          "explanation": "Viewpoints and values. Correct: C."
         },
         {
           "id": "tienganh11_u2_mcq02",
@@ -187,7 +187,7 @@
             "can"
           ],
           "correct": 1,
-          "explanation": "Mustn't: prohibition. Correct: A."
+          "explanation": "Mustn't: prohibition. Correct: B."
         },
         {
           "id": "tienganh11_u2_mcq03",
@@ -213,7 +213,7 @@
             "conservative"
           ],
           "correct": 3,
-          "explanation": "Conservative (truyền thống, bảo thủ). Correct: A."
+          "explanation": "Conservative (truyền thống, bảo thủ). Correct: D."
         },
         {
           "id": "tienganh11_u2_mcq05",
@@ -226,7 +226,7 @@
             "dependence"
           ],
           "correct": 2,
-          "explanation": "Adjective 'independent'. Correct: A."
+          "explanation": "Adjective 'independent'. Correct: C."
         },
         {
           "id": "tienganh11_u2_mcq06",
@@ -239,7 +239,7 @@
             "destroy"
           ],
           "correct": 1,
-          "explanation": "'Bridge the gap' (thu hẹp khoảng cách). Correct: A."
+          "explanation": "'Bridge the gap' (thu hẹp khoảng cách). Correct: B."
         },
         {
           "id": "tienganh11_u2_mcq07",
@@ -265,7 +265,7 @@
             "conflicts"
           ],
           "correct": 3,
-          "explanation": "Conflicts (mâu thuẫn). Correct: A."
+          "explanation": "Conflicts (mâu thuẫn). Correct: D."
         },
         {
           "id": "tienganh11_u2_mcq09",
@@ -278,7 +278,7 @@
             "ought"
           ],
           "correct": 2,
-          "explanation": "Shouldn't: advice not to. Correct: A."
+          "explanation": "Shouldn't: advice not to. Correct: C."
         },
         {
           "id": "tienganh11_u2_mcq10",
@@ -291,7 +291,7 @@
             "rude"
           ],
           "correct": 1,
-          "explanation": "Open-minded (cởi mở). Correct: A."
+          "explanation": "Open-minded (cởi mở). Correct: B."
         },
         {
           "id": "tienganh11_u2_mcq11",
@@ -339,7 +339,7 @@
             "smells"
           ],
           "correct": 3,
-          "explanation": "Linking verb 'smell' does not take continuous form here. Correct: A."
+          "explanation": "Linking verb 'smell' does not take continuous form here. Correct: D."
         },
         {
           "id": "tienganh11_u3_mcq03",
@@ -352,7 +352,7 @@
             "aviation"
           ],
           "correct": 2,
-          "explanation": "Pedestrian zone (khu đi bộ). Correct: A."
+          "explanation": "Pedestrian zone (khu đi bộ). Correct: C."
         },
         {
           "id": "tienganh11_u3_mcq04",
@@ -365,7 +365,7 @@
             "exhausting"
           ],
           "correct": 1,
-          "explanation": "Energy-efficient (tiết kiệm năng lượng). Correct: A."
+          "explanation": "Energy-efficient (tiết kiệm năng lượng). Correct: B."
         },
         {
           "id": "tienganh11_u3_mcq05",
@@ -391,7 +391,7 @@
             "applications"
           ],
           "correct": 3,
-          "explanation": "Mobile applications. Correct: A."
+          "explanation": "Mobile applications. Correct: D."
         },
         {
           "id": "tienganh11_u3_mcq07",
@@ -404,7 +404,7 @@
             "silence"
           ],
           "correct": 2,
-          "explanation": "Overcrowding (quá tải dân số). Correct: A."
+          "explanation": "Overcrowding (quá tải dân số). Correct: C."
         },
         {
           "id": "tienganh11_u3_mcq08",
@@ -417,7 +417,7 @@
             "mechanic"
           ],
           "correct": 1,
-          "explanation": "Mental wellbeing (sức khỏe tinh thần). Correct: A."
+          "explanation": "Mental wellbeing (sức khỏe tinh thần). Correct: B."
         },
         {
           "id": "tienganh11_u3_mcq09",
@@ -443,7 +443,7 @@
             "waste"
           ],
           "correct": 3,
-          "explanation": "Electricity waste. Correct: A."
+          "explanation": "Electricity waste. Correct: D."
         },
         {
           "id": "tienganh11_u3_mcq11",
@@ -456,7 +456,7 @@
             "clouds"
           ],
           "correct": 2,
-          "explanation": "Litter (rác thải). Correct: A."
+          "explanation": "Litter (rác thải). Correct: C."
         }
       ],
       "questionGroups": []
@@ -478,7 +478,7 @@
             "2000"
           ],
           "correct": 2,
-          "explanation": "Viet Nam joined ASEAN on July 28, 1995. Correct: A."
+          "explanation": "Viet Nam joined ASEAN on July 28, 1995. Correct: C."
         },
         {
           "id": "tienganh11_u4_mcq02",
@@ -491,7 +491,7 @@
             "disruption"
           ],
           "correct": 1,
-          "explanation": "Economic growth. Correct: A."
+          "explanation": "Economic growth. Correct: B."
         },
         {
           "id": "tienganh11_u4_mcq03",
@@ -517,7 +517,7 @@
             "goals"
           ],
           "correct": 3,
-          "explanation": "Common goals. Correct: A."
+          "explanation": "Common goals. Correct: D."
         },
         {
           "id": "tienganh11_u4_mcq05",
@@ -530,7 +530,7 @@
             "at"
           ],
           "correct": 2,
-          "explanation": "Contribute to something. Correct: A."
+          "explanation": "Contribute to something. Correct: C."
         },
         {
           "id": "tienganh11_u4_mcq06",
@@ -543,7 +543,7 @@
             "taxes"
           ],
           "correct": 1,
-          "explanation": "Scholarships (học bổng). Correct: A."
+          "explanation": "Scholarships (học bổng). Correct: B."
         },
         {
           "id": "tienganh11_u4_mcq07",
@@ -569,7 +569,7 @@
             "travel"
           ],
           "correct": 3,
-          "explanation": "Visa-free travel. Correct: A."
+          "explanation": "Visa-free travel. Correct: D."
         },
         {
           "id": "tienganh11_u4_mcq09",
@@ -582,7 +582,7 @@
             "have negotiated"
           ],
           "correct": 2,
-          "explanation": "Past perfect before simple past. Correct: A."
+          "explanation": "Past perfect before simple past. Correct: C."
         },
         {
           "id": "tienganh11_u4_mcq10",
@@ -595,7 +595,7 @@
             "wheat"
           ],
           "correct": 1,
-          "explanation": "Ten stalks of padi (lúa). Correct: A."
+          "explanation": "Ten stalks of padi (lúa). Correct: B."
         },
         {
           "id": "tienganh11_u4_mcq11",
@@ -621,7 +621,7 @@
             "2015"
           ],
           "correct": 3,
-          "explanation": "Formed on Dec 31, 2015. Correct: A."
+          "explanation": "Formed on Dec 31, 2015. Correct: D."
         }
       ],
       "questionGroups": []

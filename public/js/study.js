@@ -1,6 +1,13 @@
 /**
  * Study Module — Handles Study, Flashcard, and Practice modes
  */
+let studyScoringEngine = (typeof ScoringEngine !== 'undefined') ? ScoringEngine : null;
+if (!studyScoringEngine && typeof require !== 'undefined') {
+  try {
+    studyScoringEngine = require('./scoring-engine.js');
+  } catch (e) {}
+}
+
 const Study = {
   mode: null,        // 'study' | 'flashcard' | 'practice'
   questions: [],
@@ -194,7 +201,11 @@ const Study = {
     progress.textContent = `${this.currentIndex + 1} / ${this.questions.length}`;
     progressBar.style.width = `${((this.currentIndex + 1) / this.questions.length) * 100}%`;
 
-    const readText = `Câu hỏi: ${q.question}. ${q.type === 'shortanswer' ? `Đáp án: ${q.correctAnswer}` : q.type === 'mcq' ? `Đáp án: ${q.options[q.correctAnswer]}` : ''}`;
+    const mcqCorrectIdx = q.mcqPayload !== undefined ? q.mcqPayload.correctOptionIndex : (q.correctAnswer !== undefined ? q.correctAnswer : q.correct);
+    const saExpectedAns = (q.shortAnswerPayload && Array.isArray(q.shortAnswerPayload.correctAnswers))
+      ? q.shortAnswerPayload.correctAnswers[0]
+      : (q.correctAnswer !== undefined ? q.correctAnswer : q.correct);
+    const readText = `Câu hỏi: ${q.question}. ${q.type === 'shortanswer' ? `Đáp án: ${saExpectedAns}` : q.type === 'mcq' ? `Đáp án: ${(q.options || [])[mcqCorrectIdx]}` : ''}`;
 
     if (q.type === 'tf-group') {
       container.innerHTML = `
@@ -227,7 +238,7 @@ const Study = {
           ${q.image ? `<div class="question-image"><img src="${q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
           <div class="study-answers">
             <div class="study-option correct">
-               <span class="study-option-text">Đáp án: <strong>${this.renderContent(q.correctAnswer)}</strong></span>
+               <span class="study-option-text">Đáp án: <strong>${this.renderContent(String(saExpectedAns ?? ''))}</strong></span>
                <span class="study-correct-icon"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
             </div>
           </div>
@@ -243,11 +254,11 @@ const Study = {
           <div class="study-question">${this.renderContent(q.question)}</div>
           ${q.image ? `<div class="question-image"><img src="${q.image}" alt="Hình minh họa" loading="lazy"></div>` : ''}
           <div class="study-answers">
-            ${q.options.map((opt, i) => `
-              <div class="study-option ${i === q.correctAnswer ? 'correct' : ''}">
+            ${(q.options || []).map((opt, i) => `
+              <div class="study-option ${i === mcqCorrectIdx ? 'correct' : ''}">
                 <span class="study-option-letter">${letters[i]}</span>
                 <span class="study-option-text">${this.renderContent(opt)}</span>
-                ${i === q.correctAnswer ? '<span class="study-correct-icon"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>' : ''}
+                ${i === mcqCorrectIdx ? '<span class="study-correct-icon"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>' : ''}
               </div>
             `).join('')}
           </div>
@@ -323,7 +334,11 @@ const Study = {
     const card = document.getElementById('flashcard-content');
     this.isFlipped = false;
 
-    const readText = `Câu hỏi: ${q.question}. ${q.type === 'shortanswer' ? `Đáp án: ${q.correctAnswer}` : q.type === 'mcq' ? `Đáp án: ${q.options[q.correctAnswer]}` : ''}`;
+    const fcMcqIdx = q.mcqPayload !== undefined ? q.mcqPayload.correctOptionIndex : (q.correctAnswer !== undefined ? q.correctAnswer : q.correct);
+    const fcSaAns = (q.shortAnswerPayload && Array.isArray(q.shortAnswerPayload.correctAnswers))
+      ? q.shortAnswerPayload.correctAnswers[0]
+      : (q.correctAnswer !== undefined ? q.correctAnswer : q.correct);
+    const readText = `Câu hỏi: ${q.question}. ${q.type === 'shortanswer' ? `Đáp án: ${fcSaAns}` : q.type === 'mcq' ? `Đáp án: ${(q.options || [])[fcMcqIdx]}` : ''}`;
 
     if (q.type === 'tf-group') {
       card.innerHTML = `
@@ -365,8 +380,8 @@ const Study = {
           </div>
           <div class="fc-back">
             <div class="fc-type sa">Đáp án</div>
-            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(String(q.correctAnswer || '').replace(/[\\'\\r\\n]/g, ' '))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-            <div class="fc-correct-answer">${this.renderContent(q.correctAnswer)}</div>
+            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(String(fcSaAns || '').replace(/[\\'\\r\\n]/g, ' '))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+            <div class="fc-correct-answer">${this.renderContent(String(fcSaAns ?? ''))}</div>
           </div>
         </div>
       `;
@@ -388,8 +403,8 @@ const Study = {
           </div>
           <div class="fc-back">
             <div class="fc-type mcq">Đáp án</div>
-            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(String(q.options[q.correctAnswer] || '').replace(/[\\'\\r\\n]/g, ' '))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-            <div class="fc-correct-answer">${letters[q.correctAnswer]}. ${this.renderContent(q.options[q.correctAnswer])}</div>
+            <button class="tts-btn" id="fc-tts-btn2" onclick="event.stopPropagation(); Study.playTTS('${this.escapeHtml(String((q.options || [])[fcMcqIdx] || '').replace(/[\\'\\r\\n]/g, ' '))}', 'fc-tts-btn2')" title="Đọc"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+            <div class="fc-correct-answer">${letters[fcMcqIdx]}. ${this.renderContent((q.options || [])[fcMcqIdx])}</div>
           </div>
         </div>
       `;
@@ -477,6 +492,7 @@ const Study = {
               `;
             }).join('')}
           </div>
+          <div id="practice-explanation-slot" class="hidden" style="margin-top: 16px;"></div>
           <button id="practice-next-btn" class="nav-btn next hidden" onclick="Study.practiceNext()">Tiếp tục →</button>
         </div>
       `;
@@ -488,10 +504,11 @@ const Study = {
           <div class="study-question">${this.renderContent(q.question)}</div>
           <div class="practice-sa-container" id="practice-sa-container">
               <div class="sa-input-wrapper">
-                <input type="text" id="practice-sa-input" class="sa-input" placeholder="Nhập câu trả lời..." onkeypress="if(event.key==='Enter') Study.practiceSubmitSA()">
+                <input type="text" id="practice-sa-input" class="sa-input" placeholder="Nhập câu trả lời (hỗ trợ cả dấu phẩy 1,5 và dấu chấm 1.5)..." onkeypress="if(event.key==='Enter') Study.practiceSubmitSA()">
                 <button class="practice-sa-btn" onclick="Study.practiceSubmitSA()">Kiểm tra</button>
               </div>
           </div>
+          <div id="practice-explanation-slot" class="hidden" style="margin-top: 16px;"></div>
           <button id="practice-next-btn" class="nav-btn next hidden" style="margin-top: 20px" onclick="Study.practiceNext()">Tiếp tục →</button>
         </div>
       `;
@@ -518,6 +535,7 @@ const Study = {
                 </div>
               `).join('')}
           </div>
+          <div id="practice-explanation-slot" class="hidden" style="margin-top: 16px;"></div>
           <button id="practice-next-btn" class="nav-btn next hidden" style="margin-top: 20px" onclick="Study.practiceNext()">Tiếp tục →</button>
         </div>
       `;
@@ -530,24 +548,27 @@ const Study = {
   },
 
   handleAnswerFeedback(isCorrect) {
+    const win = typeof window !== 'undefined' ? window : null;
     if (isCorrect) {
-      if (window.SoundFX) SoundFX.playCorrect();
+      if (win && win.SoundFX) win.SoundFX.playCorrect();
       this.practiceScore.correct++;
       this.practiceMastered++;
       // Remove from queue
       this.practiceQueue.shift();
-      if (window.MistakeStore && this.currentPracticeQuestion) {
-        MistakeStore.recordSuccess(this.currentPracticeQuestion.id || this.currentPracticeQuestion.question);
+      if (win && win.MistakeStore && this.currentPracticeQuestion) {
+        const qRef = this.currentPracticeQuestion;
+        const successKey = qRef.id || (typeof win.MistakeStore.generateKey === 'function' ? win.MistakeStore.generateKey(qRef) : (qRef.question || qRef.passage));
+        if (successKey) win.MistakeStore.recordSuccess(successKey);
       }
     } else {
-      if (window.SoundFX) SoundFX.playWrong();
+      if (win && win.SoundFX) win.SoundFX.playWrong();
       this.practiceScore.wrong++;
       // Move to end of queue to repeat later
       const qIndex = this.practiceQueue.shift();
       this.practiceQueue.push(qIndex);
-      WrongTracker.addWrong(this.subject, this.currentPracticeQuestion);
-      if (window.MistakeStore && this.currentPracticeQuestion) {
-        MistakeStore.recordMistake({
+      if (this.subject) WrongTracker.addWrong(this.subject, this.currentPracticeQuestion);
+      if (win && win.MistakeStore && this.currentPracticeQuestion) {
+        win.MistakeStore.recordMistake({
           subjectId: this.subject,
           lessonName: this.currentPracticeQuestion.lessonTitle || 'Luyện tập chuyên đề',
           question: this.currentPracticeQuestion,
@@ -556,6 +577,17 @@ const Study = {
       }
     }
     this.savePracticeProgress();
+    // Show immediate pedagogical solution feedback when available
+    if (typeof document !== 'undefined' && this.currentPracticeQuestion) {
+      const explSlot = document.getElementById('practice-explanation-slot');
+      if (explSlot) {
+        const solHtml = this.renderStructuredSolution(this.currentPracticeQuestion);
+        if (solHtml) {
+          explSlot.innerHTML = solHtml;
+          explSlot.classList.remove('hidden');
+        }
+      }
+    }
     // Show next button
     document.getElementById('practice-next-btn').classList.remove('hidden');
   },
@@ -565,14 +597,17 @@ const Study = {
     if (document.getElementById('practice-next-btn').classList.contains('hidden') === false) return;
 
     const q = this.currentPracticeQuestion;
-    const isCorrect = optIndex === q.correctAnswer;
+    const correctIdx = q.mcqPayload !== undefined
+      ? q.mcqPayload.correctOptionIndex
+      : (q.correctAnswer !== undefined ? q.correctAnswer : q.correct);
+    const isCorrect = Number(optIndex) === Number(correctIdx);
     
     // UI Update
     const options = document.querySelectorAll('.practice-option');
     options.forEach((opt, i) => {
       opt.classList.remove('clickable');
       opt.onclick = null;
-      if (i === q.correctAnswer) {
+      if (i === Number(correctIdx)) {
         opt.classList.add('correct');
         opt.innerHTML += '<span class="study-correct-icon"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>';
       } else if (i === optIndex && !isCorrect) {
@@ -623,8 +658,13 @@ const Study = {
     const userText = inputEl.value.trim();
     if (!userText) return;
 
-    const correctText = String(q.correctAnswer).trim().toLowerCase();
-    const isCorrect = userText.toLowerCase() === correctText;
+    const expectedAns = (q.shortAnswerPayload && Array.isArray(q.shortAnswerPayload.correctAnswers))
+      ? q.shortAnswerPayload.correctAnswers[0]
+      : (q.correctAnswer !== undefined ? q.correctAnswer : (q.correct !== undefined ? q.correct : ''));
+    const se = (typeof ScoringEngine !== 'undefined' ? ScoringEngine : studyScoringEngine);
+    const isCorrect = se
+      ? se.evaluateShortAnswer(userText, q).isCorrect
+      : (userText.replace(/,/g, '.').toLowerCase() === String(expectedAns).trim().replace(/,/g, '.').toLowerCase());
 
     const container = document.getElementById('practice-sa-container');
     container.innerHTML = `
@@ -632,7 +672,7 @@ const Study = {
         <div class="practice-sa-input-readonly">${this.escapeHtml(userText)}</div>
         ${isCorrect ? '<span class="practice-result correct"><span class="status-icon-check"></span>Đúng</span>' : `
           <span class="practice-result wrong"><span class="status-icon-cross"></span>Sai</span>
-          <div class="practice-sa-correct-ans">Đáp án đúng: <strong>${this.escapeHtml(q.correctAnswer)}</strong></div>
+          <div class="practice-sa-correct-ans">Đáp án đúng: <strong>${this.escapeHtml(String(expectedAns))}</strong></div>
         `}
       </div>
     `;

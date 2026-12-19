@@ -35,7 +35,7 @@
             "$x = \\frac{\\pi}{6} + k2\\pi$ hoặc $x = \\frac{5\\pi}{6} + k2\\pi$ ($k \\in \\mathbb{Z}$)"
           ],
           "correct": 3,
-          "explanation": "Ta có $\\sin x = \\sin\\frac{\\pi}{6} \\Leftrightarrow x = \\frac{\\pi}{6} + k2\\pi$ hoặc $x = \\frac{5\\pi}{6} + k2\\pi$ ($k \\in \\mathbb{Z}$). Chọn A."
+          "explanation": "Ta có $\\sin x = \\sin\\frac{\\pi}{6} \\Leftrightarrow x = \\frac{\\pi}{6} + k2\\pi$ hoặc $x = \\frac{5\\pi}{6} + k2\\pi$ ($k \\in \\mathbb{Z}$). Chọn D."
         },
         {
           "id": "toan11_b1_mcq03",
@@ -48,7 +48,7 @@
             "$T = 4\\pi$"
           ],
           "correct": 2,
-          "explanation": "Hàm số $y = \\cos(ax)$ có chu kì $T = \\frac{2\\pi}{|a|} = \\frac{2\\pi}{2} = \\pi$. Chọn A."
+          "explanation": "Hàm số $y = \\cos(ax)$ có chu kì $T = \\frac{2\\pi}{|a|} = \\frac{2\\pi}{2} = \\pi$. Chọn C."
         },
         {
           "id": "toan11_b1_mcq04",
@@ -61,7 +61,7 @@
             "$M = 1; m = -1$"
           ],
           "correct": 1,
-          "explanation": "$-1 \\le \\sin x \\le 1 \\Rightarrow -5 \\le 3\\sin x - 2 \\le 1$. Do đó $M = 1, m = -5$. Chọn A."
+          "explanation": "$-1 \\le \\sin x \\le 1 \\Rightarrow -5 \\le 3\\sin x - 2 \\le 1$. Do đó $M = 1, m = -5$. Chọn B."
         },
         {
           "id": "toan11_b1_mcq05",
@@ -87,7 +87,7 @@
             "$y = \\cos x$"
           ],
           "correct": 3,
-          "explanation": "$\\cos(-x) = \\cos x$, do đó hàm số $y = \\cos x$ là hàm chẵn. Chọn A."
+          "explanation": "$\\cos(-x) = \\cos x$, do đó hàm số $y = \\cos x$ là hàm chẵn. Chọn D."
         },
         {
           "id": "toan11_b1_mcq07",
@@ -100,7 +100,7 @@
             "4"
           ],
           "correct": 2,
-          "explanation": "Nghiệm là $x \\in \\{0; \\pi; 2\\pi\\}$, có 3 nghiệm. Chọn A."
+          "explanation": "Nghiệm là $x \\in \\{0; \\pi; 2\\pi\\}$, có 3 nghiệm. Chọn C."
         },
         {
           "id": "toan11_b1_mcq08",
@@ -113,7 +113,7 @@
             "$x = \\frac{\\pi}{3} + k2\\pi$ ($k \\in \\mathbb{Z}$)"
           ],
           "correct": 1,
-          "explanation": "$\\tan x = \\tan(\\pi/3) \\Leftrightarrow x = \\pi/3 + k\\pi$ ($k \\in \\mathbb{Z}$). Chọn A."
+          "explanation": "$\\tan x = \\tan(\\pi/3) \\Leftrightarrow x = \\pi/3 + k\\pi$ ($k \\in \\mathbb{Z}$). Chọn B."
         },
         {
           "id": "toan11_b1_sa01",
@@ -198,7 +198,7 @@
             "$u_5 = 15$"
           ],
           "correct": 1,
-          "explanation": "$u_5 = u_1 + 4d = 3 + 4(2) = 11$. Chọn A."
+          "explanation": "$u_5 = u_1 + 4d = 3 + 4(2) = 11$. Chọn B."
         },
         {
           "id": "toan11_b2_mcq02",
@@ -224,7 +224,7 @@
             "$S_{10} = 145$"
           ],
           "correct": 3,
-          "explanation": "$S_{10} = \\frac{10}{2}[2(1) + 9(3)] = 5 \\times 29 = 145$. Chọn A."
+          "explanation": "$S_{10} = \\frac{10}{2}[2(1) + 9(3)] = 5 \\times 29 = 145$. Chọn D."
         },
         {
           "id": "toan11_b2_mcq04",
@@ -237,7 +237,7 @@
             "$u_n = 5 - 3n$"
           ],
           "correct": 2,
-          "explanation": "$u_{n+1} - u_n = 2 > 0$ nên dãy số tăng. Chọn A."
+          "explanation": "$u_{n+1} - u_n = 2 > 0$ nên dãy số tăng. Chọn C."
         },
         {
           "id": "toan11_b2_mcq05",
@@ -250,7 +250,7 @@
             "$6$"
           ],
           "correct": 1,
-          "explanation": "$4^2 = 9x \\Leftrightarrow x = 16/9$. Chọn A."
+          "explanation": "$4^2 = 9x \\Leftrightarrow x = 16/9$. Chọn B."
         },
         {
           "id": "toan11_b2_sa01",
@@ -311,7 +311,7 @@
             "+\\infty"
           ],
           "correct": 1,
-          "explanation": "Chia tử và mẫu cho $n$, giới hạn bằng 2. Chọn A."
+          "explanation": "Chia tử và mẫu cho $n$, giới hạn bằng 2. Chọn B."
         },
         {
           "id": "toan11_b3_mcq02",
@@ -337,7 +337,7 @@
             "$\\lim_{n \\to \\infty} (1/2)^n$"
           ],
           "correct": 3,
-          "explanation": "$|q| < 1 \\Rightarrow \\lim q^n = 0$. Chọn A."
+          "explanation": "$|q| < 1 \\Rightarrow \\lim q^n = 0$. Chọn D."
         },
         {
           "id": "toan11_b3_mcq04",
@@ -350,7 +350,7 @@
             "$\\mathbb{R}$"
           ],
           "correct": 2,
-          "explanation": "Hàm phân thức liên tục trên từng khoảng xác định. $(3; +\\infty)$ thỏa mãn. Chọn A."
+          "explanation": "Hàm phân thức liên tục trên từng khoảng xác định. $(3; +\\infty)$ thỏa mãn. Chọn C."
         },
         {
           "id": "toan11_b3_sa01",
@@ -411,7 +411,7 @@
             "Không có"
           ],
           "correct": 2,
-          "explanation": "Có duy nhất một mặt phẳng đi qua ba điểm không thẳng hàng. Chọn A."
+          "explanation": "Có duy nhất một mặt phẳng đi qua ba điểm không thẳng hàng. Chọn C."
         },
         {
           "id": "toan11_b4_mcq02",
@@ -424,7 +424,7 @@
             "Đi qua tâm đáy"
           ],
           "correct": 1,
-          "explanation": "Giao tuyến song song với hai cạnh đáy $AB \\parallel CD$. Chọn A."
+          "explanation": "Giao tuyến song song với hai cạnh đáy $AB \\parallel CD$. Chọn B."
         },
         {
           "id": "toan11_b4_sa01",
